@@ -42,6 +42,7 @@
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
     "jest": "^30.0.0",
+    "kysely-codegen": "^0.20.0",
     "kysely-ctl": "^0.22.0",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",
