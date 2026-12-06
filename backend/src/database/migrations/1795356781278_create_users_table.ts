@@ -18,7 +18,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 		.addColumn('password', 'text', col => col.notNull())
 		.addColumn('created_at', 'timestamp', col => col.notNull().defaultTo(sql`now()`))
 		.addColumn('updated_at', 'timestamp', col => col.notNull().defaultTo(sql`now()`))
-		.addColumn('role', 'user_role', col => col.notNull().defaultTo('user'))
+		.addColumn('role', sql`user_role`, col => col.notNull().defaultTo('user'))
 		.execute();
 }
 
