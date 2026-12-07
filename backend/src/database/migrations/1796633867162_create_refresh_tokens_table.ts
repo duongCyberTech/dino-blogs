@@ -15,7 +15,13 @@ export async function up(db: Kysely<any>): Promise<void> {
 		.addColumn('revoked_at', 'timestamp')
 		.addColumn('expires_at', 'timestamp', (col) => col.notNull())
 		.addColumn('created_at', 'timestamp', (col) => col.notNull().defaultTo(sql`now()`))
-		.addIndex('refresh_tokens_hash_index', ['token_hash'])
+		.addForeignKeyConstraint(
+			'refresh_tokens_user_id_foreign',
+			['user_id'],
+			'users',
+			['id'],
+			(cb) => cb.onDelete('cascade'),
+		)
 		.execute();
 }
 
@@ -24,6 +30,5 @@ export async function down(db: Kysely<any>): Promise<void> {
 	// down migration code goes here...
 	// note: down migrations are optional. you can safely delete this function.
 	// For more info, see: https://kysely.dev/docs/migrations
-	await db.schema.dropIndex('refresh_tokens_hash_index').execute();
 	await db.schema.dropTable('refresh_tokens').execute();
 }

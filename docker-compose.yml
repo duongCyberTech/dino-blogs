@@ -9,16 +9,18 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-app_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: ${POSTGRES_DB:-app_db}
+      PGPORT: 5433
+    command: -p 5433
     ports:
       # Bind to localhost only in dev; remove 'ports' entirely in production
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:5433:5433"
     volumes:
       # Postgres 18+ mounts at /var/lib/postgresql (use /var/lib/postgresql/data for 17 and earlier)
       - postgres_data:/var/lib/postgresql
       # Optional: SQL/shell scripts that run once on initial database creation
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app_user} -d ${POSTGRES_DB:-app_db}"]
+      test: ["CMD-SHELL", "pg_isready -p 5433 -U ${POSTGRES_USER:-app_user} -d ${POSTGRES_DB:-app_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -33,9 +35,9 @@ services:
       - .env
     environment:
       PORT: 4000
-      DATABASE_URL: postgresql://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}
-      CHOKIDAR_USEPOLLING: "true"
-      WATCHPACK_POLLING: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD}@postgres:5433/${POSTGRES_DB:-app_db}
+      TSC_WATCHFILE: PriorityPollingInterval
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingFsWatchFile
     volumes:
       - ./backend:/app
       - /app/node_modules

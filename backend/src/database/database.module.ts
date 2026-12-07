@@ -2,7 +2,7 @@
 import { Global, Module } from '@nestjs/common';
 import { Kysely, PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
-import { Database } from './database.types';
+import { DB as Database } from './database.types';
 
 export const KYSELY = Symbol('KYSELY');
 

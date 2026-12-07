@@ -33,6 +33,17 @@ export interface Blogs {
   title: string;
 }
 
+export interface RefreshTokens {
+  created_at: Generated<Timestamp>;
+  expires_at: Timestamp;
+  family_id: string;
+  id: Generated<string>;
+  revoked_at: Timestamp | null;
+  token_hash: string;
+  used_at: Timestamp | null;
+  user_id: string;
+}
+
 export interface Sections {
   blog_id: string;
   content: string;
@@ -77,6 +88,7 @@ export interface Users {
 
 export interface DB {
   blogs: Blogs;
+  refresh_tokens: RefreshTokens;
   section_trees: SectionTrees;
   sections: Sections;
   topic_trees: TopicTrees;
