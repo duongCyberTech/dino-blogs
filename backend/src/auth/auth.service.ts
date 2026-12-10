@@ -15,6 +15,8 @@ import { hashToken, verifyToken } from './utils/token-hash.util';
 import { LoginPayload, RefreshTokenPayload, TokenPair, TokenPayload } from './auth.types';
 import { RefreshTokensRepository } from './refresh_tokens.repository';
 import { UsersService } from '../feature/users/users.service';
+import { PasswordHashUtil } from './utils/password-hash.util';
+import { CreateUserInput } from '../feature/users/users.types';
 
 @Injectable()
 export class AuthService {
@@ -23,10 +25,17 @@ export class AuthService {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly rfRepo: RefreshTokensRepository,
-    private readonly userService: UsersService
+    private readonly userService: UsersService,
+    private readonly passwordHash: PasswordHashUtil
   ) { }
 
-  async register(user: Users): Promise<TokenPair> {
+  async register(data: CreateUserInput): Promise<TokenPair> {
+    const hashedPassword = await this.passwordHash.hash(data.password);
+    const user: CreateUserInput = {
+      ...data,
+      password: hashedPassword
+    }
+
     const newUser = await this.userService.createUser(user);
 
     if (!newUser) {
@@ -45,8 +54,22 @@ export class AuthService {
     return this.generateTokenPair(user, familyId);
   }
 
-  async validateCredentials() {
+  async validateCredentials(email: string, password: string): Promise<LoginPayload> {
+    const user = await this.userService.findAuthUserByEmail(email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
+    const isValid = await this.passwordHash.verify(user.password, password);
+    if (!isValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    }
   }
 
   async refresh(refreshToken: string): Promise<TokenPair> {

@@ -3,15 +3,12 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  Req,
-  Res,
-  UnauthorizedException,
-  UseGuards,
+  Body
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { CookieOptions, Request, Response } from 'express';
-import { AuthService, type TokenPayload } from './auth.service';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { AuthService } from './auth.service';
+import type { LoginPayload } from './auth.types';
+import { LoginRequestDto, RegisterDto } from './auth.dto';
 
 const REFRESH_COOKIE_NAME = 'refresh_token';
 
@@ -24,7 +21,14 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  async login(@Body() payload: LoginPayload) {
-    return await this.auth.login(payload);
+  async login(@Body() payload: LoginRequestDto) {
+    const user = await this.auth.validateCredentials(payload.email, payload.password);
+    return await this.auth.login(user);
+  }
+
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  async register(@Body() data: RegisterDto) {
+    return await this.auth.register(data);
   }
 }

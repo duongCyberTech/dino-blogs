@@ -1,12 +1,15 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersRepository } from './users.repository';
 import { CreateUserInput, NewUser, SafeUser } from './users.types';
 import type { UserRole } from '../../database/database.types';
+import { LoginPayload } from '../../auth/auth.types';
+import { PasswordHashUtil } from '../../auth/utils/password-hash.util';
 
 @Injectable()
 export class UsersService {
   constructor(
-    private readonly usersRepository: UsersRepository
+    private readonly usersRepository: UsersRepository,
+    private readonly passwordHash: PasswordHashUtil
   ) { }
 
   async createUser(data: CreateUserInput) {
@@ -24,5 +27,9 @@ export class UsersService {
       }
       throw err;
     }
+  }
+
+  findAuthUserByEmail(email: string) {
+    return this.usersRepository.findAuthByEmail(email);
   }
 }
