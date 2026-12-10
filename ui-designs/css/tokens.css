@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Dino Blogs — Design System Tokens
+   Primary Palette: Blue, Black, and White with structured tonal variants
+   ========================================================================== */
+
+:root {
+  /* --- Primary Blue Variants --- */
+  --blue-50: #EFF6FF;
+  --blue-100: #DBEAFE;
+  --blue-200: #BFDBFE;
+  --blue-300: #93C5FD;
+  --blue-400: #60A5FA;
+  --blue-500: #3B82F6;
+  --blue-600: #2563EB; /* Primary Brand Blue */
+  --blue-700: #1D4ED8;
+  --blue-800: #1E40AF;
+  --blue-900: #1E3A8A;
+  --blue-950: #0B1938;
+
+  /* --- Black & Ink Variants --- */
+  --black-pure: #000000;
+  --black-950: #09090B; /* Primary Light Ink / Dark Canvas */
+  --black-900: #111114;
+  --black-800: #18181B;
+  --black-700: #27272A;
+  --black-600: #3F3F46;
+  --black-500: #52525B;
+  --black-400: #71717A;
+  --black-300: #A1A1AA;
+
+  /* --- White & Light Surface Variants --- */
+  --white-pure: #FFFFFF; /* Primary Light Canvas */
+  --white-50: #FAFAFB;
+  --white-100: #F4F4F6;
+  --white-200: #E4E4E7;
+  --white-300: #D4D4D8;
+
+  /* --- Minimal Semantic Feedback Tokens --- */
+  --status-success: #16A34A;
+  --status-warning: #D97706;
+  --status-error: #DC2626;
+  --status-error-bg: #FEF2F2;
+  --status-success-bg: #F0FDF4;
+
+  /* --- Active Theme Tokens (Light Mode Default) --- */
+  --bg-canvas: var(--white-pure);
+  --bg-subtle: var(--white-50);
+  --bg-surface: var(--white-pure);
+  --bg-muted: var(--white-100);
+  --bg-nav: rgba(255, 255, 255, 0.86);
+
+  --text-primary: var(--black-950);
+  --text-secondary: var(--black-500);
+  --text-muted: var(--black-400);
+  --text-on-dark: var(--white-pure);
+  --text-on-dark-muted: var(--black-300);
+
+  --border-default: var(--white-200);
+  --border-strong: var(--white-300);
+
+  --accent-primary: var(--blue-600);
+  --accent-hover: var(--blue-700);
+  --accent-active: var(--blue-800);
+  --accent-soft: var(--blue-50);
+  --accent-soft-hover: var(--blue-100);
+  --accent-border: var(--blue-200);
+  --accent-text: var(--blue-700);
+
+  --btn-dark-bg: var(--black-950);
+  --btn-dark-hover: var(--black-800);
+  --btn-dark-text: var(--white-pure);
+
+  /* --- Typography --- */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* --- Layout & Spacing --- */
+  --container-max: 1200px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* --- Border Radii --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.05);
+  --shadow-sm: 0 2px 8px rgba(9, 9, 11, 0.06);
+  --shadow-md: 0 8px 24px rgba(9, 9, 11, 0.08);
+  --shadow-lg: 0 20px 48px rgba(9, 9, 11, 0.12);
+  --shadow-blue: 0 8px 24px rgba(37, 99, 235, 0.24);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+
+  /* --- Transitions --- */
+  --ease-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-base: 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ==========================================================================
+   Dark Mode Mapping (Black-Dominant + Royal Blue + White)
+   ========================================================================== */
+[data-theme="dark"] {
+  --bg-canvas: var(--black-950);
+  --bg-subtle: var(--black-900);
+  --bg-surface: var(--black-800);
+  --bg-muted: var(--black-700);
+  --bg-nav: rgba(9, 9, 11, 0.86);
+
+  --text-primary: var(--white-pure);
+  --text-secondary: var(--black-300);
+  --text-muted: var(--black-400);
+
+  --border-default: var(--black-700);
+  --border-strong: var(--black-600);
+
+  --accent-primary: var(--blue-500);
+  --accent-hover: var(--blue-400);
+  --accent-active: var(--blue-600);
+  --accent-soft: rgba(37, 99, 235, 0.16);
+  --accent-soft-hover: rgba(37, 99, 235, 0.26);
+  --accent-border: rgba(59, 130, 246, 0.35);
+  --accent-text: var(--blue-400);
+
+  --btn-dark-bg: var(--white-pure);
+  --btn-dark-hover: var(--white-200);
+  --btn-dark-text: var(--black-950);
+
+  --status-error-bg: rgba(220, 38, 38, 0.14);
+  --status-success-bg: rgba(22, 163, 74, 0.14);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 54px rgba(0, 0, 0, 0.6);
+  --shadow-blue: 0 8px 28px rgba(59, 130, 246, 0.3);
+}

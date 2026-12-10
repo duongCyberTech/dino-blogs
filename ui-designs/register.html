@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Dino Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/auth.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <!-- Left Brand Panel (Obsidian Black + Royal Blue) -->
+    <aside class="auth-brand-panel">
+      <div class="auth-brand-top">
+        <a href="./index.html" class="brand-logo brand-logo--light">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Dino Blogs</span>
+        </a>
+      </div>
+
+      <div class="auth-brand-center">
+        <div class="auth-brand-kicker">Start Publishing</div>
+        <h2 class="auth-brand-title">
+          Share what you know with <span>editorial precision</span>.
+        </h2>
+        <p class="auth-brand-desc">
+          Create your free writer account in seconds and start organizing your ideas into structured blogs and topic trees.
+        </p>
+
+        <ul class="auth-feature-list">
+          <li>
+            <span class="auth-check-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span>Structure long-form articles into ordered sections & subsections</span>
+          </li>
+          <li>
+            <span class="auth-check-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span>Curate nested Topic Trees that connect related knowledge</span>
+          </li>
+          <li>
+            <span class="auth-check-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+            <span>Clean, fast, ad-free reading experience in Light & Dark modes</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="auth-brand-footer">
+        <span>Free for readers & writers</span>
+        <span class="mono">dino-blogs</span>
+      </div>
+    </aside>
+
+    <!-- Right Form Panel -->
+    <main class="auth-form-panel">
+      <div class="auth-form-topbar">
+        <a href="./index.html" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to Home
+        </a>
+
+        <a href="./index.html" class="brand-logo auth-mobile-brand">
+          <span class="brand-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Dino Blogs</span>
+        </a>
+
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="auth-form-container">
+        <div class="auth-form-header">
+          <h1>Create your account</h1>
+          <p>Join the Dino Blogs community to write and share knowledge.</p>
+        </div>
+
+        <form id="register-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="register-username" class="form-label">Username</label>
+            <input
+              type="text"
+              id="register-username"
+              name="username"
+              class="form-input"
+              placeholder="e.g. minh_dev"
+              autocomplete="username"
+              required
+            />
+            <span id="register-username-error" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="register-email" class="form-label">Email address</label>
+            <input
+              type="email"
+              id="register-email"
+              name="email"
+              class="form-input"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+            <span id="register-email-error" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="register-password" class="form-label">Password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="register-password"
+                name="password"
+                class="form-input has-icon-right"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="input-action-btn"
+                data-toggle-password="register-password"
+                aria-label="Show password"
+              >
+                <svg class="icon-eye-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon-eye-closed" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <div id="password-strength" class="strength-meter" aria-live="polite">
+              <div class="strength-bars">
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+              </div>
+              <div class="strength-label">
+                <span>Password strength</span>
+                <span id="strength-text" class="mono">Min 8 characters</span>
+              </div>
+            </div>
+            <span id="register-password-error" class="form-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="register-confirm" class="form-label">Confirm password</label>
+            <div class="input-wrapper">
+              <input
+                type="password"
+                id="register-confirm"
+                name="confirmPassword"
+                class="form-input has-icon-right"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="input-action-btn"
+                data-toggle-password="register-confirm"
+                aria-label="Show password"
+              >
+                <svg class="icon-eye-open" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="icon-eye-closed" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+            <span id="register-confirm-error" class="form-error"></span>
+          </div>
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="register-terms" required />
+            <span>I agree to the Dino Blogs Terms of Service and Privacy Policy</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-full">Create Account</button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account? <a href="./login.html" class="text-link">Sign in</a>
+        </p>
+      </div>
+
+      <div class="auth-form-bottom">
+        © 2026 Dino Blogs · Knowledge Sharing Platform
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/auth.js"></script>
+</body>
+</html>

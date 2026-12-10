@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Blogs — Share Structured Knowledge Through Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/landing.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="./index.html" class="brand-logo" aria-label="Dino Blogs Home">
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span>Dino Blogs</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#discover">Explore</a></li>
+        <li><a href="#structure">Topic Trees</a></li>
+        <li><a href="#community">Start Writing</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <a href="./login.html" class="btn btn-ghost btn-auth-desktop">Log in</a>
+        <a href="./register.html" class="btn btn-primary btn-auth-desktop">Start Writing</a>
+
+        <button
+          type="button"
+          id="mobile-menu-toggle"
+          class="icon-btn mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="#discover">Explore</a>
+        <a href="#structure">Topic Trees</a>
+        <a href="#community">Start Writing</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="./login.html" class="btn btn-outline btn-full">Log in</a>
+        <a href="./register.html" class="btn btn-primary btn-full">Start Writing</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge badge-blue">
+              <span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>
+              Structured Knowledge Publishing
+            </span>
+          </div>
+
+          <h1 class="hero-title">
+            Write blogs that organize <span class="text-blue">lasting knowledge</span>.
+          </h1>
+
+          <p class="hero-subtitle">
+            Dino Blogs is a calm, high-contrast publishing platform where writers share deep guides
+            organized into nested topic trees and modular sections — built for clarity, not noise.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="./register.html" class="btn btn-primary btn-lg">
+              Create Free Account
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#discover" class="btn btn-outline btn-lg">Explore Blogs</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div>
+              <div class="metric-value">12.4k+</div>
+              <div class="metric-label">Structured Blogs</div>
+            </div>
+            <div>
+              <div class="metric-value">480+</div>
+              <div class="metric-label">Topic Trees</div>
+            </div>
+            <div>
+              <div class="metric-value">100%</div>
+              <div class="metric-label">Distraction-Free Reading</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Knowledge Preview -->
+        <div class="hero-preview-shell" aria-label="Interactive Topic Tree and Blog Section Preview">
+          <div class="preview-topbar">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div id="preview-path" class="preview-path">topics / engineering / jwt-refresh-rotation</div>
+          </div>
+
+          <div class="preview-body">
+            <aside class="preview-sidebar">
+              <div class="preview-sidebar-label">Topic Tree</div>
+              <ul class="tree-list">
+                <li>
+                  <button type="button" class="tree-node-btn active" data-preview-key="backend-auth">
+                    <span class="tree-dot"></span>
+                    Engineering / Auth
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="tree-node-btn is-child" data-preview-key="topic-trees">
+                    <span class="tree-dot"></span>
+                    Closure Tables
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="tree-node-btn is-child" data-preview-key="design-tokens">
+                    <span class="tree-dot"></span>
+                    Editorial Tokens
+                  </button>
+                </li>
+              </ul>
+            </aside>
+
+            <div class="preview-article">
+              <div>
+                <div id="preview-tag" class="preview-tag">Engineering / Auth</div>
+                <h3 id="preview-title">Designing Token Rotation with Refresh Families</h3>
+                <p id="preview-summary"></p>
+                <div id="preview-sections" class="preview-sections"></div>
+              </div>
+              <div class="preview-footer-meta">
+                <span id="preview-author" class="mono">@minh.dev</span>
+                <span id="preview-meta" class="mono">6 sections • 8 min read</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discover Knowledge Feed -->
+    <section id="discover" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Discover</div>
+            <h2 class="section-title">Featured Knowledge Blogs</h2>
+            <p class="section-desc">
+              Filter by topic or search across community guides. Each post is broken into clear sections for fast reference.
+            </p>
+          </div>
+          <a href="./login.html" class="btn btn-outline btn-sm">Sign in to bookmark & write</a>
+        </div>
+
+        <div class="feed-toolbar">
+          <div class="topic-pills" role="tablist" aria-label="Filter blogs by topic">
+            <button type="button" class="topic-pill active" data-topic-filter="All">All</button>
+            <button type="button" class="topic-pill" data-topic-filter="Engineering">Engineering</button>
+            <button type="button" class="topic-pill" data-topic-filter="Architecture">Architecture</button>
+            <button type="button" class="topic-pill" data-topic-filter="Design">Design</button>
+            <button type="button" class="topic-pill" data-topic-filter="AI & Data">AI & Data</button>
+            <button type="button" class="topic-pill" data-topic-filter="Career">Career</button>
+          </div>
+
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="feed-search"
+              class="search-input"
+              placeholder="Search blogs, topics, authors..."
+              aria-label="Search blogs"
+            />
+          </div>
+        </div>
+
+        <div id="blog-grid" class="blog-grid"></div>
+      </div>
+    </section>
+
+    <!-- Why Dino Blogs / Structured Knowledge Pillars -->
+    <section id="structure" class="section-block section-block--subtle">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Built for Depth</div>
+            <h2 class="section-title">Knowledge deserves better than a flat feed.</h2>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="5" r="3"></circle>
+                <circle cx="5" cy="19" r="3"></circle>
+                <circle cx="19" cy="19" r="3"></circle>
+                <line x1="12" y1="8" x2="5" y2="16"></line>
+                <line x1="12" y1="8" x2="19" y2="16"></line>
+              </svg>
+            </div>
+            <h3>Nested Topic Trees</h3>
+            <p>
+              Group related articles into clear parent and subtopic hierarchies so readers can master an entire subject step by step.
+            </p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </div>
+            <h3>Modular Blog Sections</h3>
+            <p>
+              Structure long-form guides into ordered sections and subsections with clean navigation, making updates and referencing effortless.
+            </p>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <h3>High-Contrast Reading</h3>
+            <p>
+              Designed with crisp black, white, and royal blue typography in both light and dark modes — zero popups, zero visual clutter.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community CTA Banner -->
+    <section id="community" class="section-block">
+      <div class="container">
+        <div class="cta-banner">
+          <div class="cta-banner-copy">
+            <h2>Turn what you learn into a shared knowledge base.</h2>
+            <p>
+              Join Dino Blogs to publish structured articles, organize topic trees, and share clear insights with the community.
+            </p>
+          </div>
+          <div class="cta-banner-actions">
+            <a href="./register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+            <a href="./login.html" class="btn btn-white btn-lg">Sign In</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="./index.html" class="brand-logo">
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </span>
+        <span>Dino Blogs</span>
+      </a>
+
+      <div class="footer-links">
+        <a href="#discover">Explore</a>
+        <a href="#structure">Topic Trees</a>
+        <a href="./login.html">Login</a>
+        <a href="./register.html">Register</a>
+      </div>
+
+      <div class="footer-copy">© 2026 Dino Blogs · UI Design Mock (Phase 1)</div>
+    </div>
+  </footer>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/landing.js"></script>
+</body>
+</html>

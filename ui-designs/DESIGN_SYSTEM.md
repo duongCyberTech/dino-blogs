@@ -1,0 +1,222 @@
+# Dino Blogs — UI Design System & Specification
+
+> **Product:** Dino Blogs — A structured knowledge-sharing and blogging platform organized around Blogs, Sections, and Topic Trees.  
+> **Primary Palette:** Blue, Black, and White (with structured tonal variants).  
+> **Frontend Stack:** React, Tailwind CSS, Redux.  
+> **Current Design Scope:** Landing Page, Login Page, Register Page *(other pages temporarily pending)*.
+
+---
+
+## 1. Design Philosophy
+
+Dino Blogs is designed around **editorial clarity and structured knowledge**. The visual language pairs high-contrast **Obsidian Black** and **Pure White** surfaces for effortless long-form reading with **Royal Cobalt Blue** as the singular, intentional action and focus color.
+
+- **Clarity First:** Generous whitespace, sharp typographic hierarchy, and clean hairline borders.
+- **High-Contrast Restraint:** Black and white do 90% of the structural work; Blue signals interactivity, navigation hierarchy, and primary calls to action.
+- **Dual-Mode Ready:** All surface, text, and border tokens map cleanly between **Light Mode** (White-dominant) and **Dark Mode** (Black-dominant).
+
+---
+
+## 2. Color System (Blue, Black, White & Variants)
+
+All colors are defined as CSS custom properties in [`css/tokens.css`](./css/tokens.css).
+
+### 2.1 Primary Blue Palette (`--blue-*`)
+
+Used for primary CTAs, active states, links, focus rings, brand accents, and knowledge topic indicators.
+
+| Token | Hex | RGB | Role / Usage |
+| :--- | :--- | :--- | :--- |
+| `--blue-50` | `#EFF6FF` | `239, 246, 255` | Subtle blue surface wash, soft badge fill, hover tint |
+| `--blue-100` | `#DBEAFE` | `219, 234, 254` | Active filter chip background, info callout background |
+| `--blue-200` | `#BFDBFE` | `191, 219, 254` | Focus ring halo (light mode), subtle accented borders |
+| `--blue-300` | `#93C5FD` | `147, 197, 253` | Dark-mode subtle highlight, secondary chart/tree lines |
+| `--blue-400` | `#60A5FA` | `96, 165, 250` | Dark-mode links, icons, and hover accents |
+| `--blue-500` | `#3B82F6` | `59, 130, 246` | Bright accent, progress indicators, active dark-mode buttons |
+| `--blue-600` | `#2563EB` | `37, 99, 235` | **Primary Brand Blue** — main CTAs, brand mark, primary links |
+| `--blue-700` | `#1D4ED8` | `29, 78, 216` | Primary button hover state, emphasized links |
+| `--blue-800` | `#1E40AF` | `30, 64, 175` | Primary button pressed/active state, high-contrast blue text |
+| `--blue-900` | `#1E3A8A` | `30, 58, 138` | Deep navy accent container, dark-mode badge surface |
+| `--blue-950` | `#0B1938` | `11, 25, 56` | Midnight blue ambient glow and gradient anchor on black surfaces |
+
+### 2.2 Black & Ink Palette (`--black-*`)
+
+Used for primary typography, dark surfaces, high-contrast editorial sections, and dark-mode canvases.
+
+| Token | Hex | RGB | Role / Usage |
+| :--- | :--- | :--- | :--- |
+| `--black-pure` | `#000000` | `0, 0, 0` | Pure black — extreme contrast anchors, logo mark |
+| `--black-950` | `#09090B` | `9, 9, 11` | **Primary Ink (Light)** / **Primary Canvas (Dark)** |
+| `--black-900` | `#111114` | `17, 17, 20` | Auth split-panel surface, dark CTA banner, dark elevated surface |
+| `--black-800` | `#18181B` | `24, 24, 27` | Dark mode cards, primary dark buttons, strong subheadings |
+| `--black-700` | `#27272A` | `39, 39, 42` | Dark mode borders, secondary dark pills, dividers on dark |
+| `--black-600` | `#3F3F46` | `63, 63, 70` | Secondary body ink (light mode), strong dark-mode borders |
+| `--black-500` | `#52525B` | `82, 82, 91` | Body copy & descriptions on light surfaces |
+| `--black-400` | `#71717A` | `113, 113, 122` | Muted metadata, timestamps, read-time, input placeholders |
+| `--black-300` | `#A1A1AA` | `161, 161, 170` | Disabled text, subtle icons, dark-mode muted body |
+
+### 2.3 White & Light Surface Palette (`--white-*`)
+
+Used for light-mode canvases, elevated cards, inputs, hairline dividers, and text on dark surfaces.
+
+| Token | Hex | RGB | Role / Usage |
+| :--- | :--- | :--- | :--- |
+| `--white-pure` | `#FFFFFF` | `255, 255, 255` | **Primary Canvas (Light)** / **Primary Text (Dark)** / Cards |
+| `--white-50` | `#FAFAFB` | `250, 250, 251` | Subtle alternating section background (Light) |
+| `--white-100` | `#F4F4F6` | `244, 244, 246` | Input background, tag pills, secondary button fill |
+| `--white-200` | `#E4E4E7` | `228, 228, 231` | Standard 1px hairline border, card outlines, dividers |
+| `--white-300` | `#D4D4D8` | `212, 212, 216` | Hover borders, stronger input outlines |
+
+### 2.4 Minimal Semantic Feedback Tokens
+
+Reserved strictly for form validation and password strength indicators so they never compete with the Blue/Black/White brand identity.
+
+| Token | Hex | Role / Usage |
+| :--- | :--- | :--- |
+| `--status-success` | `#16A34A` | Valid field / strong password indicator |
+| `--status-warning` | `#D97706` | Medium password strength |
+| `--status-error` | `#DC2626` | Form validation error text & border |
+| `--status-error-bg` | `#FEF2F2` | Subtle error banner surface (light mode) |
+
+### 2.5 Theme Token Mapping (Light vs. Dark)
+
+| Semantic Token | Light Mode (Default) | Dark Mode (`[data-theme="dark"]`) |
+| :--- | :--- | :--- |
+| `--bg-canvas` | `--white-pure` (`#FFFFFF`) | `--black-950` (`#09090B`) |
+| `--bg-subtle` | `--white-50` (`#FAFAFB`) | `--black-900` (`#111114`) |
+| `--bg-surface` | `--white-pure` (`#FFFFFF`) | `--black-800` (`#18181B`) |
+| `--bg-muted` | `--white-100` (`#F4F4F6`) | `--black-700` (`#27272A`) |
+| `--text-primary` | `--black-950` (`#09090B`) | `--white-pure` (`#FFFFFF`) |
+| `--text-secondary` | `--black-500` (`#52525B`) | `--black-300` (`#A1A1AA`) |
+| `--text-muted` | `--black-400` (`#71717A`) | `--black-400` (`#71717A`) |
+| `--border-default` | `--white-200` (`#E4E4E7`) | `--black-700` (`#27272A`) |
+| `--accent-primary` | `--blue-600` (`#2563EB`) | `--blue-500` (`#3B82F6`) |
+| `--accent-hover` | `--blue-700` (`#1D4ED8`) | `--blue-400` (`#60A5FA`) |
+| `--accent-soft` | `--blue-50` (`#EFF6FF`) | `rgba(37, 99, 235, 0.16)` |
+
+---
+
+## 3. Typography
+
+- **Display & UI Sans:** `'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`
+- **Monospace (Metadata, Topic Paths, Code Snippets):** `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`
+
+| Scale | Size | Line Height | Weight | Tracking | Usage |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `Display XL` | `clamp(2.5rem, 5vw, 3.75rem)` | `1.08` | `800` | `-0.03em` | Landing Hero H1 |
+| `Heading 1` | `2rem` (`32px`) | `1.2` | `700` | `-0.025em` | Auth Page Title, Section H2 |
+| `Heading 2` | `1.5rem` (`24px`) | `1.3` | `700` | `-0.02em` | Feature Block Titles |
+| `Heading 3` | `1.125rem` (`18px`) | `1.4` | `600` | `-0.015em` | Blog Card Titles |
+| `Body` | `1rem` (`16px`) | `1.6` | `400` | `0` | Standard paragraphs, summaries |
+| `Body SM` | `0.875rem` (`14px`) | `1.5` | `400/500` | `0` | Form labels, nav links, card excerpts |
+| `Caption / Mono` | `0.75rem` (`12px`) | `1.4` | `500/600` | `0.02em` | Topic tags, dates, reading time, breadcrumbs |
+
+---
+
+## 4. Layout, Spacing, Radii & Elevation
+
+- **Max Container Width:** `1200px` with `24px` horizontal gutter (`16px` on mobile).
+- **Spacing Scale:** `4px` base unit (`4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96px`).
+- **Border Radii:**
+  - `--radius-sm`: `6px` (badges, small inputs)
+  - `--radius-md`: `10px` (buttons, text inputs)
+  - `--radius-lg`: `16px` (blog cards, panels)
+  - `--radius-xl`: `24px` (hero preview frame, CTA banner)
+  - `--radius-full`: `9999px` (filter pills, avatars)
+- **Shadows:** Crisp, low-opacity black shadows with a subtle blue glow reserved for primary CTAs (`--shadow-blue`).
+
+---
+
+## 5. Designed Pages (Phase 1 — Completed)
+
+### 5.1 Landing Page ([`index.html`](./index.html))
+- **Sticky Navigation Bar:** Brand mark (`Dino Blogs`), anchor links (`Explore`, `Topic Trees`, `Why Dino`), Light/Dark theme toggle, `Log in` link, and `Start Writing` primary CTA.
+- **Editorial Hero Section:** Value proposition for structured knowledge sharing, dual CTAs, platform metrics, and an interactive **Live Knowledge Preview** card illustrating nested `Topic Trees` and `Blog Sections`.
+- **Discover Knowledge Feed:** Live search input, interactive topic filter pills (`All`, `Engineering`, `Architecture`, `Design`, `AI & Data`, `Career`), responsive 3-column blog cards with author, topic path, section count, read time, and interactive bookmark toggle.
+- **Structured Knowledge Showcase:** 3-pillar explanation highlighting **Topic Trees**, **Modular Sections**, and **Distraction-Free Reading** (aligned with the backend schema: `topics`, `topic_trees`, `blogs`, `sections`, `section_trees`).
+- **High-Contrast Black & Blue CTA Banner:** Conversion strip inviting readers and writers to join.
+- **Footer:** Clean links and copyright.
+
+### 5.2 Login Page ([`login.html`](./login.html))
+- **Split-Screen Layout:**
+  - **Left Brand Panel (Obsidian Black `#111114` + Blue Accent):** Editorial headline, knowledge-tree motif, and curated reader/writer highlight.
+  - **Right Form Panel (Pure White `#FFFFFF` / Dark Surface):**
+    - `Email` input (validated as email, trimmed & lowercased to match `LoginRequestDto`).
+    - `Password` input with show/hide visibility toggle.
+    - `Remember me` checkbox + `Forgot password?` link.
+    - Full-width Royal Blue `Sign In` button.
+    - Link to Register page (`Create an account`).
+
+### 5.3 Register Page ([`register.html`](./register.html))
+- **Split-Screen Layout:**
+  - **Left Brand Panel:** Writer-focused onboarding value points (publish structured blogs, organize topic trees, build a knowledge base).
+  - **Right Form Panel:**
+    - `Username` input (required, matches `RegisterDto.username`).
+    - `Email` input (required, valid email, matches `RegisterDto.email`).
+    - `Password` input (required, minimum 8 characters, matches `RegisterDto.password`) with **live password strength meter** and requirement indicator.
+    - `Confirm Password` input (client-side match validation).
+    - Terms agreement checkbox.
+    - Full-width Royal Blue `Create Account` button.
+    - Link to Login page (`Sign in`).
+
+---
+
+## 6. Pending Pages Roadmap (Phase 2+)
+
+The following pages are intentionally **pending** and will follow this exact design system in future phases:
+
+| Page | Status | Planned Highlights |
+| :--- | :--- | :--- |
+| **Blog Reader / Detail Page** | Pending | Sticky section-tree outline sidebar, typography-first article canvas, code blocks, related subtopics |
+| **Blog & Section Editor** | Pending | Distraction-free writer, drag-and-drop section hierarchy, live preview |
+| **Topic Explorer & Topic Tree View** | Pending | Interactive nested topic tree browser with subtopic drill-down |
+| **User Profile & Author Portfolio** | Pending | Author bio, published blogs, curated topic trees, bookmarks |
+| **Account Settings & Security** | Pending | Profile update, password change, active sessions |
+
+---
+
+## 7. Frontend Tech Stack & Implementation Mapping
+
+When translating these HTML/CSS/JS mocks into the production `frontend/` application, the target stack is:
+
+- **UI Library:** **React** (TypeScript, component-driven architecture)
+- **Styling:** **Tailwind CSS** (utility-first styling backed by the Blue/Black/White design tokens)
+- **State Management:** **Redux** (Redux Toolkit slices for global client & auth state)
+
+### 7.1 Tailwind CSS Token Integration
+- Map all custom color scales (`blue-50..950`, `black-pure / 950..300`, `white-pure / 50..300`) and semantic tokens (`bg-canvas`, `bg-surface`, `text-primary`, `accent-primary`, etc.) into Tailwind CSS (`@theme` in Tailwind v4 or `theme.extend.colors` in `tailwind.config.*`).
+- Configure `darkMode: ['selector', '[data-theme="dark"]']` (or `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));`) to match the mock theme switcher.
+- Keep `Plus Jakarta Sans` (`font-sans`) and `JetBrains Mono` (`font-mono`) registered in Tailwind's font family scale.
+
+### 7.2 React Component Breakdown (Phase 1)
+- **Shared UI Primitives:** `BrandLogo`, `Button`, `Badge`, `InputField`, `PasswordInput`, `ThemeToggle`, `Toast`
+- **Layout:** `Navbar`, `MobileDrawer`, `Footer`, `AuthSplitLayout`
+- **Landing Page:** `HeroSection`, `InteractiveTopicTreePreview`, `DiscoverFeed`, `TopicFilterPills`, `BlogCard`, `FeaturePillars`, `CtaBanner`
+- **Auth Pages:** `LoginPage` (`LoginForm`), `RegisterPage` (`RegisterForm`, `PasswordStrengthMeter`)
+
+### 7.3 Redux Store Structure
+- `authSlice`: `accessToken`, `user`, `isAuthenticated`, `status`, `error` — handles `login`, `register`, token refresh, and logout flows aligned with `LoginRequestDto` and `RegisterDto`.
+- `uiSlice`: `theme` (`'light' | 'dark'`), active toast notifications, mobile drawer state.
+- `blogsSlice` *(Phase 2)*: blog feed list, active topic filter, search query, bookmarks, and selected blog/sections.
+- `topicsSlice` *(Phase 2)*: topic list and hierarchical `topic_trees` state.
+
+---
+
+## 8. Mock File Directory
+
+```text
+ui-designs/
+├── DESIGN_SYSTEM.md      # This documentation
+├── index.html            # Landing Page mock
+├── login.html            # Login Page mock
+├── register.html         # Register Page mock
+├── css/
+│   ├── tokens.css        # All Blue, Black, White color tokens & typography/spacing vars
+│   ├── base.css          # Reset, buttons, inputs, navbar, badges, toast, footer
+│   ├── landing.css       # Landing page layout, hero preview, feed cards, features
+│   └── auth.css          # Split-screen auth pages & password strength meter
+└── js/
+    ├── theme.js          # Light/Dark mode persistence + mobile menu
+    ├── landing.js        # Topic filtering, live search, bookmarking, interactive preview
+    └── auth.js           # DTO-aligned validation, password toggle, strength meter, mock submit
+```
