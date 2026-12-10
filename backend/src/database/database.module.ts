@@ -1,10 +1,11 @@
 // database.module.ts
 import { Global, Module } from '@nestjs/common';
-import { Kysely, PostgresDialect } from 'kysely';
+import { Kysely, PostgresDialect, Transaction } from 'kysely';
 import { Pool } from 'pg';
 import { DB as Database } from './database.types';
 
 export const KYSELY = Symbol('KYSELY');
+export type DbExecutor = Kysely<Database> | Transaction<Database>;
 
 @Global()
 @Module({

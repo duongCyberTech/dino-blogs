@@ -8,18 +8,24 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { v7 as uuidv7 } from 'uuid';
 import { KYSELY } from '../database/database.module';
-import { Kysely, Transaction } from 'kysely';
-import type { DB, UserRole } from '../database/database.types';
+import { Kysely, Transaction, Insertable } from 'kysely';
+import type { DB, UserRole, Users, RefreshTokens } from '../database/database.types';
 import { hashToken, verifyToken } from './utils/token-hash.util';
 import { LoginPayload, RefreshTokenPayload, TokenPair, TokenPayload } from './auth.types';
+import { RefreshTokensRepository } from './refresh_tokens.repository';
 
 @Injectable()
 export class AuthService {
   constructor(
     @Inject(KYSELY) private readonly db: Kysely<DB>,
     private readonly jwt: JwtService,
-    private readonly config: ConfigService
+    private readonly config: ConfigService,
+    private readonly rfRepo: RefreshTokensRepository
   ) { }
+
+  async register(user: Users): Promise<TokenPair> {
+    
+  }
 
   async login(user: LoginPayload): Promise<TokenPair> {
     const familyId = uuidv7();
@@ -44,11 +50,7 @@ export class AuthService {
 
     const hashSecret = this.config.getOrThrow<string>('TOKEN_HASH_SECRET');
     const res = await this.db.transaction().execute(async tx => {
-      const stored = await tx.selectFrom('refresh_tokens')
-        .selectAll()
-        .where('id', '=', payload.jti)
-        .forUpdate()
-        .executeTakeFirst()
+      const stored = await this.rfRepo.findByIdForUpdate(payload.jti, tx);
 
       if (
         !stored ||
@@ -64,19 +66,12 @@ export class AuthService {
       }
 
       if (stored.used_at !== null || stored.revoked_at !== null) {
-        await tx.updateTable('refresh_tokens')
-          .set({ revoked_at: new Date() })
-          .where('family_id', '=', stored.family_id)
-          .where('revoked_at', 'is', null)
-          .execute();
+        await this.rfRepo.revokeFamily(stored.family_id, tx);
 
         return { compromised: true as const };
       }
 
-      await tx.updateTable('refresh_tokens')
-        .set({ used_at: new Date() })
-        .where('id', '=', stored.id)
-        .execute();
+      await this.rfRepo.markAsUsed(stored.id, tx);
 
       const user = await tx.selectFrom('users')
         .selectAll()
@@ -117,19 +112,11 @@ export class AuthService {
 
     if (!stored) return;
 
-    await this.db.updateTable('refresh_tokens')
-      .set({ revoked_at: new Date() })
-      .where('family_id', '=', stored.family_id)
-      .where('revoked_at', 'is', null)
-      .execute();
+    await this.rfRepo.revokeFamily(stored.family_id);
   }
 
   async logoutAll(userId: string): Promise<void> {
-    await this.db.updateTable('refresh_tokens')
-      .set({ revoked_at: new Date() })
-      .where('user_id', '=', userId)
-      .where('revoked_at', 'is', null)
-      .execute();
+    await this.rfRepo.revokeByUser(userId);
   }
 
   private async generateTokenPair(
@@ -141,16 +128,14 @@ export class AuthService {
     const { accessToken, refreshToken, expiresAt } = await this.signToken(user, familyId, tokenId);
 
     const hashSecret = this.config.getOrThrow<string>('TOKEN_HASH_SECRET');
-    await tx
-      .insertInto('refresh_tokens')
-      .values({
-        id: tokenId,
-        user_id: user.id,
-        family_id: familyId,
-        token_hash: hashToken(refreshToken, hashSecret),
-        expires_at: expiresAt,
-      })
-      .execute();
+    const data: Insertable<RefreshTokens> = {
+      id: tokenId,
+      user_id: user.id,
+      family_id: familyId,
+      token_hash: hashToken(refreshToken, hashSecret),
+      expires_at: expiresAt,
+    }
+    await this.rfRepo.create(data, tx);
 
     return { accessToken, refreshToken };
   }

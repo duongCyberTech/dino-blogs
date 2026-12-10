@@ -1,13 +1,18 @@
-import { IsEmail, IsNotEmpty, MinLength } from 'class-validator'
+import { IsEmail, IsNotEmpty, MinLength, IsString, MaxLength } from 'class-validator'
 import { Transform } from 'class-transformer'
 
 export class LoginRequestDto {
   @IsNotEmpty()
-  @MinLength(255)
-  @Transform(({ value }) => (typeof value == 'string' ? value.trim().toLowerCase() : value))
+  @MaxLength(255)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   @IsEmail()
   email!: string;
 
   @IsNotEmpty()
+  @IsString()
   password!: string
+}
+
+export interface LoginResponseDto {
+  accessToken: string;
 }
