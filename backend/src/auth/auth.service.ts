@@ -1,6 +1,7 @@
 import {
   Inject,
   Injectable,
+  InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 
@@ -13,6 +14,7 @@ import type { DB, UserRole, Users, RefreshTokens } from '../database/database.ty
 import { hashToken, verifyToken } from './utils/token-hash.util';
 import { LoginPayload, RefreshTokenPayload, TokenPair, TokenPayload } from './auth.types';
 import { RefreshTokensRepository } from './refresh_tokens.repository';
+import { UsersService } from '../feature/users/users.service';
 
 @Injectable()
 export class AuthService {
@@ -20,11 +22,22 @@ export class AuthService {
     @Inject(KYSELY) private readonly db: Kysely<DB>,
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
-    private readonly rfRepo: RefreshTokensRepository
+    private readonly rfRepo: RefreshTokensRepository,
+    private readonly userService: UsersService
   ) { }
 
   async register(user: Users): Promise<TokenPair> {
-    
+    const newUser = await this.userService.createUser(user);
+
+    if (!newUser) {
+      throw new InternalServerErrorException('Failed to create user');
+    }
+
+    return await this.login({
+      id: newUser.id,
+      email: newUser.email,
+      role: newUser.role as UserRole,
+    } as LoginPayload)
   }
 
   async login(user: LoginPayload): Promise<TokenPair> {
