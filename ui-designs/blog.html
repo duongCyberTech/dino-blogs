@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Designing Closure Tables for Nested Topic Trees — Dino Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <!-- Authenticated User Navigation -->
+  <header class="app-header">
+    <div class="container app-navbar">
+      <div class="app-nav-left">
+        <a href="./index.html" class="brand-logo" aria-label="Dino Blogs Home">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Dino Blogs</span>
+        </a>
+
+        <ul class="app-nav-links">
+          <li><a href="./dashboard.html" class="app-nav-link">Dashboard</a></li>
+          <li><a href="./blogs.html" class="app-nav-link">Blogs</a></li>
+          <li><a href="./blog-create.html" class="app-nav-link">Create Blog</a></li>
+          <li><a href="./blog.html" class="app-nav-link active">Sample Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="app-nav-right">
+        <!-- Demo perspective toggle so reviewers can preview Owner vs Reader -->
+        <label class="checkbox-label hide-mobile" style="font-size:0.8rem;padding:5px 10px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-surface);">
+          <input type="checkbox" id="toggle-owner-view" checked />
+          <span>Owner View</span>
+        </label>
+
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <div class="user-pill hide-mobile">
+          <span class="avatar-circle avatar-circle--blue">MC</span>
+          <span>minh.chen</span>
+        </div>
+
+        <button type="button" id="mobile-menu-toggle" class="icon-btn mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="./dashboard.html" class="app-nav-link">Dashboard</a>
+        <a href="./blogs.html" class="app-nav-link">Blogs</a>
+        <a href="./blog-create.html" class="app-nav-link">Create Blog</a>
+        <a href="./blog.html" class="app-nav-link active">Sample Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <!-- Breadcrumb Back Link -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+        <a href="./blogs.html" class="btn btn-ghost btn-sm" style="padding-left:0;">
+          ← Back to Blogs
+        </a>
+        <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">
+          Topic Tree: <strong style="color:var(--accent-text);">Engineering / Databases / Postgres</strong>
+        </span>
+      </div>
+
+      <div class="reader-layout">
+        <!-- Sticky Section Tree Outline Sidebar -->
+        <aside class="outline-sidebar" aria-label="Blog section outline">
+          <div class="outline-title">Section Tree</div>
+          <ul id="section-outline-list" class="outline-list">
+            <!-- Rendered by js/blog.js -->
+          </ul>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="like-blog-btn" class="btn btn-outline btn-sm btn-full">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span>Like</span>
+              <strong class="mono" id="like-count">1,140</strong>
+            </button>
+            <button type="button" id="bookmark-blog-btn" class="btn btn-ghost btn-sm btn-full">
+              Save to Bookmarks
+            </button>
+          </div>
+        </aside>
+
+        <!-- Full Blog Content & Owner Inline Editor -->
+        <article class="article-sheet">
+          <!-- Owner Action Bar (Visible only when current user is the blog owner) -->
+          <div id="owner-toolbar" class="owner-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="badge badge-blue">Author Controls</span>
+              <span style="font-size:0.84rem;color:var(--text-primary);font-weight:500;" id="owner-mode-status">
+                You own this blog. Switch to edit mode to update text or section layouts.
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" id="enter-edit-btn" class="btn btn-primary btn-sm">Edit Blog</button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-sm" style="display:none;">Cancel</button>
+              <button type="button" id="save-edit-btn" class="btn btn-primary btn-sm" style="display:none;">Save Changes</button>
+            </div>
+          </div>
+
+          <!-- Blog Header (Read or Edit) -->
+          <header id="blog-header-area" style="margin-bottom:28px;">
+            <!-- Populated by js/blog.js -->
+          </header>
+
+          <!-- Full Blog Sections & Subsections -->
+          <div id="blog-sections-container">
+            <!-- Populated by js/blog.js -->
+          </div>
+
+          <!-- Owner Add Section Button in Edit Mode -->
+          <div id="edit-add-section-bar" style="display:none;margin-top:20px;padding-top:20px;border-top:1px dashed var(--border-strong);">
+            <button type="button" id="add-new-section-btn" class="btn btn-outline btn-sm">
+              + Add New Section
+            </button>
+          </div>
+
+          <!-- Reader Engagement & Comments -->
+          <section style="margin-top:40px;padding-top:28px;border-top:1px solid var(--border-default);" aria-label="Comments">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+              <h2 class="card-title">Discussion (<span id="comment-count">3</span>)</h2>
+              <span class="mono" style="font-size:0.78rem;color:var(--text-muted);">14,820 total reads</span>
+            </div>
+
+            <form id="comment-form" style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+              <textarea
+                id="comment-input"
+                class="form-textarea"
+                style="min-height:84px;"
+                placeholder="Share a question or architectural note about this blog..."
+                required
+              ></textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+              </div>
+            </form>
+
+            <div id="comments-list" style="display:flex;flex-direction:column;gap:14px;">
+              <!-- Rendered by js/blog.js -->
+            </div>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/blog.js"></script>
+</body>
+</html>

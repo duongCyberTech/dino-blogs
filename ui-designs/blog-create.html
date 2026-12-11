@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Blog — Dino Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <!-- Authenticated User Navigation -->
+  <header class="app-header">
+    <div class="container app-navbar">
+      <div class="app-nav-left">
+        <a href="./index.html" class="brand-logo" aria-label="Dino Blogs Home">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Dino Blogs</span>
+        </a>
+
+        <ul class="app-nav-links">
+          <li><a href="./dashboard.html" class="app-nav-link">Dashboard</a></li>
+          <li><a href="./blogs.html" class="app-nav-link">Blogs</a></li>
+          <li><a href="./blog-create.html" class="app-nav-link active">Create Blog</a></li>
+          <li><a href="./blog.html" class="app-nav-link">Sample Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="app-nav-right">
+        <button type="button" id="save-draft-btn" class="btn btn-outline btn-sm">Save Draft</button>
+        <button type="button" id="publish-blog-btn" class="btn btn-primary btn-sm">Publish Blog</button>
+
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="mobile-menu-toggle" class="icon-btn mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="./dashboard.html" class="app-nav-link">Dashboard</a>
+        <a href="./blogs.html" class="app-nav-link">Blogs</a>
+        <a href="./blog-create.html" class="app-nav-link active">Create Blog</a>
+        <a href="./blog.html" class="app-nav-link">Sample Blog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Blog Creation Flow</div>
+          <h1 class="page-title">Create a Structured Blog</h1>
+          <p class="page-subtitle">Follow the three-stage workflow: pick or create a Topic, define the Blog, then compose Sections &amp; Subsections with custom <code class="mono">section.layout</code> presets.</p>
+        </div>
+        <span class="badge badge-blue mono" id="selected-topic-pill">Topic: Engineering / Databases</span>
+      </div>
+
+      <!-- 3-Step Interactive Stepper -->
+      <nav class="stepper-bar" aria-label="Creation steps">
+        <button type="button" class="step-pill active" data-step="1">
+          <span class="step-num">01</span>
+          <div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Choose or Create Topic</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Attach to a Topic Tree node</div>
+          </div>
+        </button>
+
+        <button type="button" class="step-pill" data-step="2">
+          <span class="step-num">02</span>
+          <div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Create Blog Details</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Title, lead summary &amp; visibility</div>
+          </div>
+        </button>
+
+        <button type="button" class="step-pill" data-step="3">
+          <span class="step-num">03</span>
+          <div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Sections &amp; Layouts</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Text, assets &amp; section.layout</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- ===============================================================
+           STEP 1: Choose or Create Topic
+           =============================================================== -->
+      <section id="step-panel-1" class="step-panel">
+        <div class="analytics-grid" style="grid-template-columns:1.15fr 1fr;">
+          <!-- Existing Topic Tree Picker -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Choose an Existing Topic</h2>
+                <p class="card-desc">Select where this blog belongs inside the platform Topic Tree.</p>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:14px;">
+              <input type="search" id="topic-search-input" class="form-input" placeholder="Filter topics (e.g. Databases, Frontend)..." />
+            </div>
+
+            <div id="topic-tree-list" style="display:flex;flex-direction:column;gap:6px;">
+              <!-- Populated by js/blog-create.js -->
+            </div>
+          </div>
+
+          <!-- Create New Topic Form -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Or Create a New Topic</h2>
+                <p class="card-desc">Add a new root topic or nest it under a parent topic (<code class="mono">topic_trees</code>).</p>
+              </div>
+            </div>
+
+            <form id="create-topic-form" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-group">
+                <label class="form-label" for="new-topic-parent">Parent Topic (Optional)</label>
+                <select id="new-topic-parent" class="form-select">
+                  <option value="">None — Create as Root Topic</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Engineering / Databases">Engineering / Databases</option>
+                  <option value="Architecture">Architecture</option>
+                  <option value="Frontend">Frontend</option>
+                  <option value="Security">Security</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="new-topic-title">Topic Title</label>
+                <input type="text" id="new-topic-title" class="form-input" placeholder="e.g. Query Optimization" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="new-topic-desc">Topic Description</label>
+                <textarea id="new-topic-desc" class="form-textarea" style="min-height:84px;" placeholder="Briefly describe what blogs under this topic cover..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-dark">Create &amp; Select Topic</button>
+            </form>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn btn-primary" data-goto-step="2">Continue to Blog Details →</button>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           STEP 2: Create Blog Metadata
+           =============================================================== -->
+      <section id="step-panel-2" class="step-panel" style="display:none;">
+        <div class="card" style="max-width:820px;margin:0 auto;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Blog Metadata</h2>
+              <p class="card-desc">Define the core blog record (<code class="mono">blogs.title</code> and <code class="mono">blogs.content</code>) before structuring its sections.</p>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="form-group">
+              <label class="form-label" for="blog-title-input">Blog Title</label>
+              <input
+                type="text"
+                id="blog-title-input"
+                class="form-input"
+                value="Building Resilient Section Layouts with JSON Schemas"
+                placeholder="Enter a clear, specific blog title..."
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="blog-summary-input">Lead Summary / Intro Content</label>
+              <textarea
+                id="blog-summary-input"
+                class="form-textarea"
+                placeholder="Write the introduction shown in the partial blog feed and at the top of the article..."
+              >Learn how Dino Blogs models hierarchical sections and subsections while storing each section's visual arrangement cleanly inside section.layout.</textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+              <div class="form-group">
+                <label class="form-label" for="blog-visibility">Visibility</label>
+                <select id="blog-visibility" class="form-select">
+                  <option value="public">Public (Visible in All Blogs)</option>
+                  <option value="draft">Private Draft (Visible in My Blogs only)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="blog-read-time">Estimated Read Time</label>
+                <input type="text" id="blog-read-time" class="form-input" value="7 min read" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid var(--border-default);">
+            <button type="button" class="btn btn-outline" data-goto-step="1">← Back to Topic</button>
+            <button type="button" class="btn btn-primary" data-goto-step="3">Continue to Sections &amp; Layouts →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           STEP 3: Sections / Subsections + Text + Assets + section.layout
+           =============================================================== -->
+      <section id="step-panel-3" class="step-panel" style="display:none;">
+        <div class="studio-grid">
+          <!-- Left: Hierarchical Section & Subsection Tree -->
+          <aside class="card card-compact">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <h2 class="card-title" style="font-size:0.95rem;">Section Tree</h2>
+              <button type="button" id="studio-add-root-btn" class="btn btn-primary btn-sm">+ Section</button>
+            </div>
+
+            <div id="studio-tree-list" style="display:flex;flex-direction:column;gap:4px;">
+              <!-- Populated by js/blog-create.js -->
+            </div>
+
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:8px;">
+              <button type="button" id="studio-add-sub-btn" class="btn btn-outline btn-sm btn-full">
+                + Add Subsection to Selected
+              </button>
+              <button type="button" id="studio-delete-node-btn" class="btn btn-ghost btn-sm btn-full" style="color:var(--status-error);">
+                Remove Selected Node
+              </button>
+            </div>
+          </aside>
+
+          <!-- Right: Active Section Editor (Text, Assets, Layout JSON & Live Preview) -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <span class="badge badge-blue mono" id="active-node-badge">Root Section • position: 1</span>
+                  <h2 class="card-title" style="margin-top:8px;">Edit Section Content &amp; Assets</h2>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:16px;">
+                <div class="form-group">
+                  <label class="form-label" for="sec-title-input">Section Title</label>
+                  <input type="text" id="sec-title-input" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="sec-content-input">Section Text</label>
+                  <textarea id="sec-content-input" class="form-textarea" style="min-height:120px;"></textarea>
+                </div>
+
+                <!-- Assets Manager -->
+                <div style="padding:16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-subtle);">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+                    <div>
+                      <div class="form-label">Section Assets</div>
+                      <div style="font-size:0.8rem;color:var(--text-muted);">Attach diagrams, images, or code blocks rendered according to <code class="mono">section.layout</code>.</div>
+                    </div>
+                    <button type="button" id="add-asset-btn" class="btn btn-outline btn-sm">+ Attach Asset</button>
+                  </div>
+
+                  <div id="sec-assets-list" style="display:flex;flex-direction:column;gap:8px;">
+                    <!-- Populated by js/blog-create.js -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Layout Picker (Stored in section.layout) -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Section Layout (<code class="mono" style="font-size:0.9rem;color:var(--accent-text);">section.layout</code>)</h2>
+                  <p class="card-desc">Choose how text and assets are arranged for this specific section.</p>
+                </div>
+                <select id="layout-ratio-select" class="form-select" style="width:170px;height:36px;font-size:0.82rem;">
+                  <option value="50/50">Split: 50 / 50</option>
+                  <option value="60/40" selected>Split: 60 / 40</option>
+                  <option value="40/60">Split: 40 / 60</option>
+                </select>
+              </div>
+
+              <div class="layout-picker-grid" id="layout-picker-grid">
+                <button type="button" class="layout-option" data-layout="single">
+                  <div class="layout-wireframe" style="grid-template-columns:1fr;">
+                    <div class="wf-block"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:600;">Single Column</span>
+                </button>
+
+                <button type="button" class="layout-option" data-layout="media-left">
+                  <div class="layout-wireframe" style="grid-template-columns:0.85fr 1.15fr;">
+                    <div class="wf-block wf-block--media"></div>
+                    <div class="wf-block"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:600;">Media Left</span>
+                </button>
+
+                <button type="button" class="layout-option active" data-layout="media-right">
+                  <div class="layout-wireframe" style="grid-template-columns:1.15fr 0.85fr;">
+                    <div class="wf-block"></div>
+                    <div class="wf-block wf-block--media"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:600;">Media Right</span>
+                </button>
+
+                <button type="button" class="layout-option" data-layout="media-top">
+                  <div class="layout-wireframe" style="grid-template-rows:1fr 1fr;">
+                    <div class="wf-block wf-block--media"></div>
+                    <div class="wf-block"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:600;">Hero Media Top</span>
+                </button>
+
+                <button type="button" class="layout-option" data-layout="two-col">
+                  <div class="layout-wireframe" style="grid-template-columns:1fr 1fr;">
+                    <div class="wf-block"></div>
+                    <div class="wf-block wf-block--media"></div>
+                  </div>
+                  <span style="font-size:0.8rem;font-weight:600;">Two-Column Split</span>
+                </button>
+              </div>
+
+              <!-- Live section.layout JSON Inspector + Visual Preview -->
+              <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin-top:18px;">
+                <div>
+                  <div class="outline-title" style="margin-bottom:8px;">Persisted section.layout JSON</div>
+                  <pre id="layout-json-output" class="json-code-box"></pre>
+                </div>
+
+                <div>
+                  <div class="outline-title" style="margin-bottom:8px;">Live Section Preview</div>
+                  <div id="layout-live-preview" style="padding:16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-subtle);">
+                    <!-- Populated by js/blog-create.js -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <button type="button" class="btn btn-outline" data-goto-step="2">← Back to Blog Details</button>
+              <div style="display:flex;gap:10px;">
+                <a href="./blog.html" class="btn btn-outline">Preview Full Blog</a>
+                <button type="button" id="publish-blog-bottom-btn" class="btn btn-primary">Publish Blog</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/blog-create.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 > **Product:** Dino Blogs — A structured knowledge-sharing and blogging platform organized around Blogs, Sections, and Topic Trees.  
 > **Primary Palette:** Blue, Black, and White (with structured tonal variants).  
 > **Frontend Stack:** React, Tailwind CSS, Redux.  
-> **Current Design Scope:** Landing Page, Login Page, Register Page *(other pages temporarily pending)*.
+> **Current Design Scope:** Phase 1 (Landing, Login, Register) + Phase 2 (User Dashboard, Blogs Infinite-Scroll Feed, Blog Detail & Owner Edit, 3-Step Blog Creation Studio, Admin Dashboard, Admin System Config).
 
 ---
 
@@ -161,17 +161,23 @@ Reserved strictly for form validation and password strength indicators so they n
 
 ---
 
-## 6. Pending Pages Roadmap (Phase 2+)
+## 6. Designed Pages (Phase 2 — Completed)
 
-The following pages are intentionally **pending** and will follow this exact design system in future phases:
+### 6.1 User Side
 
-| Page | Status | Planned Highlights |
+| Page | File | Key Highlights |
 | :--- | :--- | :--- |
-| **Blog Reader / Detail Page** | Pending | Sticky section-tree outline sidebar, typography-first article canvas, code blocks, related subtopics |
-| **Blog & Section Editor** | Pending | Distraction-free writer, drag-and-drop section hierarchy, live preview |
-| **Topic Explorer & Topic Tree View** | Pending | Interactive nested topic tree browser with subtopic drill-down |
-| **User Profile & Author Portfolio** | Pending | Author bio, published blogs, curated topic trees, bookmarks |
-| **Account Settings & Security** | Pending | Profile update, password change, active sessions |
+| **User Dashboard** | [`dashboard.html`](./dashboard.html) | Quick-start "Create New Blog" launcher banner, 7D/30D/90D KPI strip, interactive Top Blogs Leaderboard (`Reads` / `Likes` / `Comments`), multi-metric Engagement Velocity SVG chart, #1 category leader cards, and recent posts/drafts table |
+| **Blogs Feed (Infinite Scroll)** | [`blogs.html`](./blogs.html) | Two-tab switcher (`My Blogs` \| `All`) with live counts, search/sort/topic filters, partial blog preview cards with bottom excerpt fade and asset thumbnails, and `IntersectionObserver`-driven infinite scrolling with skeleton loaders |
+| **Blog Detail & Owner Edit** | [`blog.html`](./blog.html) | Sticky nested Section Tree outline sidebar, full article rendering respecting `section.layout` presets, interactive Likes & Comments, and an **Owner View** bar allowing the author to toggle inline Edit Mode for title, summary, section text, and `section.layout` |
+| **Blog Creation Studio** | [`blog-create.html`](./blog-create.html) | 3-step guided flow: **01** Choose or Create Topic (`topics` / `topic_trees`) -> **02** Create Blog Metadata (`blogs`) -> **03** Build Sections & Subsections (`sections` / `section_trees`) with text, assets, visual `section.layout` picker, live JSON inspector, and live rendered preview |
+
+### 6.2 Admin Side
+
+| Page | File | Key Highlights |
+| :--- | :--- | :--- |
+| **Admin Dashboard** | [`admin-dashboard.html`](./admin-dashboard.html) | Obsidian Black sidebar rail, platform-wide KPI cards (Users, Blogs, Topic Nodes, Active Sessions), 14-day interactive Activity Bar Chart (`Reads` / `New Blogs` / `Signups`), Infrastructure Health checks, and Content Moderation Queue (`Approve` / `Flag`) |
+| **Admin System Config** | [`admin-config.html`](./admin-config.html) | Categorized configuration workspace (`General`, `Content & Layouts`, `Auth & Security`, `Storage`) covering registration policy, topic/section tree depth limits, enabled `section.layout` presets, JWT/refresh token rotation settings, and sticky unsaved-changes bar |
 
 ---
 
@@ -210,13 +216,25 @@ ui-designs/
 ├── index.html            # Landing Page mock
 ├── login.html            # Login Page mock
 ├── register.html         # Register Page mock
+├── dashboard.html        # User Dashboard (create blog + top read/like/comment charts)
+├── blogs.html            # Blogs Feed ([My Blogs | All] + partial previews + infinite scroll)
+├── blog.html             # Blog Detail Viewer & Owner Inline Editor
+├── blog-create.html      # 3-Step Blog Creation Studio (Topic -> Blog -> Sections & section.layout)
+├── admin-dashboard.html  # Admin Dashboard (telemetry, health, moderation queue)
+├── admin-config.html     # Admin System Config (general, content/layouts, auth, storage)
 ├── css/
 │   ├── tokens.css        # All Blue, Black, White color tokens & typography/spacing vars
 │   ├── base.css          # Reset, buttons, inputs, navbar, badges, toast, footer
 │   ├── landing.css       # Landing page layout, hero preview, feed cards, features
-│   └── auth.css          # Split-screen auth pages & password strength meter
+│   ├── auth.css          # Split-screen auth pages & password strength meter
+│   └── app.css           # Authenticated user shell, charts, infinite feed, editor, admin shell
 └── js/
-    ├── theme.js          # Light/Dark mode persistence + mobile menu
+    ├── theme.js          # Light/Dark mode persistence + mobile menu + toast helper
     ├── landing.js        # Topic filtering, live search, bookmarking, interactive preview
-    └── auth.js           # DTO-aligned validation, password toggle, strength meter, mock submit
+    ├── auth.js           # DTO-aligned validation, password toggle, strength meter, mock submit
+    ├── dashboard.js      # Top blogs leaderboard charts (reads/likes/comments) & quick draft
+    ├── blogs.js          # [My Blogs | All] tab state, filtering & IntersectionObserver infinite scroll
+    ├── blog.js           # Full blog renderer, section.layout display, owner edit mode, comments
+    ├── blog-create.js    # 3-step creation flow, topic creator, section tree & section.layout JSON
+    └── admin.js          # Admin activity chart, moderation actions, config dirty-state tracking
 ```

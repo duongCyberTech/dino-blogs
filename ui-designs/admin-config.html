@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Config — Dino Blogs Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Obsidian Admin Sidebar -->
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <div>
+        <a href="./admin-dashboard.html" class="brand-logo brand-logo--light">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Dino Admin</span>
+        </a>
+
+        <div class="admin-nav-group">
+          <div class="admin-nav-label">Operations</div>
+          <a href="./admin-dashboard.html" class="admin-nav-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            Dashboard
+          </a>
+          <a href="./admin-config.html" class="admin-nav-link active">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            System Config
+          </a>
+        </div>
+
+        <div class="admin-nav-group">
+          <div class="admin-nav-label">Switch Portal</div>
+          <a href="./dashboard.html" class="admin-nav-link">← User Dashboard</a>
+          <a href="./blogs.html" class="admin-nav-link">Public Blogs Feed</a>
+          <a href="./index.html" class="admin-nav-link">Landing Page</a>
+        </div>
+      </div>
+
+      <div style="padding:12px;border-radius:var(--radius-md);background:var(--black-800);border:1px solid var(--black-700);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="avatar-circle avatar-circle--blue">AD</span>
+          <div>
+            <div style="font-size:0.84rem;font-weight:700;color:#FFFFFF;">admin.root</div>
+            <div class="mono" style="font-size:0.7rem;color:var(--blue-400);">role: admin</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Admin Config Workspace -->
+    <div class="admin-content">
+      <header class="admin-topbar">
+        <div>
+          <span class="mono" style="font-size:0.75rem;color:var(--text-muted);">ADMIN / SYSTEM CONFIG</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" id="config-reset-top" class="btn btn-outline btn-sm">Reset Defaults</button>
+          <button type="button" id="config-save-top" class="btn btn-primary btn-sm">Save Configuration</button>
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="icon-sun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-body">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Runtime Settings</div>
+            <h1 class="page-title">System Configuration</h1>
+            <p class="page-subtitle">Control platform policies, Topic Tree &amp; Section limits, authentication lifetimes, and asset storage.</p>
+          </div>
+
+          <div class="segmented-tabs" role="tablist" aria-label="Config sections">
+            <button type="button" class="segmented-tab active" data-config-tab="all">All</button>
+            <button type="button" class="segmented-tab" data-config-tab="general">General</button>
+            <button type="button" class="segmented-tab" data-config-tab="content">Content &amp; Layouts</button>
+            <button type="button" class="segmented-tab" data-config-tab="security">Auth &amp; Security</button>
+            <button type="button" class="segmented-tab" data-config-tab="storage">Storage</button>
+          </div>
+        </div>
+
+        <form id="system-config-form" style="display:flex;flex-direction:column;gap:20px;">
+          <!-- 1. General & Registration -->
+          <section class="card" data-config-section="general">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">General &amp; Access Policy</h2>
+                <p class="card-desc">Core branding and platform-wide registration availability.</p>
+              </div>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Platform Name</div>
+                <div class="config-row-desc">Displayed in the top navigation bar, page titles, and transactional emails.</div>
+              </div>
+              <input type="text" class="form-input" style="width:260px;" value="Dino Blogs" />
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">User Registration Mode</div>
+                <div class="config-row-desc">Control whether new readers and writers can self-register on <code class="mono">/register</code>.</div>
+              </div>
+              <select class="form-select" style="width:260px;">
+                <option value="open" selected>Open Registration</option>
+                <option value="invite">Invite-Only</option>
+                <option value="closed">Closed (Admin Provisioned)</option>
+              </select>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Maintenance Mode</div>
+                <div class="config-row-desc">Temporarily switch the public site to read-only maintenance while preserving admin access.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </section>
+
+          <!-- 2. Content, Topic Trees & Section Layouts -->
+          <section class="card" data-config-section="content">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Content, Topic Trees &amp; Section Layouts</h2>
+                <p class="card-desc">Guardrails for <code class="mono">topic_trees</code>, <code class="mono">section_trees</code>, and allowed <code class="mono">section.layout</code> presets.</p>
+              </div>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Max Topic Tree Depth</div>
+                <div class="config-row-desc">Maximum allowed nesting depth for user-created subtopics.</div>
+              </div>
+              <input type="number" class="form-input mono" style="width:120px;" value="4" min="1" max="10" />
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Max Sections per Blog</div>
+                <div class="config-row-desc">Upper limit on total root sections and subsections in a single blog.</div>
+              </div>
+              <input type="number" class="form-input mono" style="width:120px;" value="30" min="5" max="100" />
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Allow Users to Create New Topics</div>
+                <div class="config-row-desc">When disabled, authors must pick from admin-curated topics during Step 1 of blog creation.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="config-row" style="align-items:flex-start;">
+              <div class="config-row-info">
+                <div class="config-row-title">Enabled <code class="mono">section.layout</code> Presets</div>
+                <div class="config-row-desc">Select which layout presets appear in the Blog Creation Studio.</div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;max-width:340px;justify-content:flex-end;">
+                <label class="checkbox-label"><input type="checkbox" checked /> single</label>
+                <label class="checkbox-label"><input type="checkbox" checked /> media-left</label>
+                <label class="checkbox-label"><input type="checkbox" checked /> media-right</label>
+                <label class="checkbox-label"><input type="checkbox" checked /> media-top</label>
+                <label class="checkbox-label"><input type="checkbox" checked /> two-col</label>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Authentication & Security -->
+          <section class="card" data-config-section="security">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Authentication &amp; Security</h2>
+                <p class="card-desc">JWT lifetimes, refresh token rotation, and API rate limiting.</p>
+              </div>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Access Token TTL (minutes)</div>
+                <div class="config-row-desc">Lifetime of short-lived JWT access tokens issued by <code class="mono">AuthService</code>.</div>
+              </div>
+              <input type="number" class="form-input mono" style="width:120px;" value="15" min="5" max="120" />
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Refresh Token Expiry (days)</div>
+                <div class="config-row-desc">Controls <code class="mono">refresh_tokens.expires_at</code> for persistent sessions.</div>
+              </div>
+              <input type="number" class="form-input mono" style="width:120px;" value="14" min="1" max="90" />
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Enforce Token Reuse Family Revocation</div>
+                <div class="config-row-desc">Automatically revoke the entire <code class="mono">family_id</code> if a used refresh token is replayed.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">API Rate Limit (requests / min)</div>
+                <div class="config-row-desc">Per-IP sliding window limit applied to public endpoints.</div>
+              </div>
+              <input type="number" class="form-input mono" style="width:120px;" value="120" min="20" max="2000" />
+            </div>
+          </section>
+
+          <!-- 4. Storage & Infrastructure -->
+          <section class="card" data-config-section="storage">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Assets &amp; Storage</h2>
+                <p class="card-desc">Configure media upload caps and object storage backend for section assets.</p>
+              </div>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Storage Driver</div>
+                <div class="config-row-desc">Where uploaded blog diagrams and images are persisted.</div>
+              </div>
+              <select class="form-select" style="width:260px;">
+                <option value="s3" selected>S3 / Cloudflare R2</option>
+                <option value="gcs">Google Cloud Storage</option>
+                <option value="local">Local Filesystem</option>
+              </select>
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">Max Asset File Size (MB)</div>
+                <div class="config-row-desc">Maximum size per uploaded image or diagram asset.</div>
+              </div>
+              <input type="number" class="form-input mono" style="width:120px;" value="10" min="1" max="100" />
+            </div>
+
+            <div class="config-row">
+              <div class="config-row-info">
+                <div class="config-row-title">CDN Public Base URL</div>
+                <div class="config-row-desc">Origin prefix used to serve section assets to readers.</div>
+              </div>
+              <input type="url" class="form-input mono" style="width:300px;" value="https://assets.dinoblogs.dev" />
+            </div>
+          </section>
+        </form>
+
+        <!-- Sticky Unsaved Changes Bar -->
+        <div id="config-dirty-bar" class="dirty-bar">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="toast-dot"></span>
+            <span style="font-size:0.875rem;font-weight:600;">You have unsaved system configuration changes.</span>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" id="config-discard-btn" class="btn btn-outline btn-sm" style="color:#FFFFFF;border-color:#3F3F46;">Discard</button>
+            <button type="button" id="config-save-bottom" class="btn btn-primary btn-sm">Save Configuration</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

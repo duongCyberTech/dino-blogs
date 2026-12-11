@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blogs — Dino Blogs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <!-- Authenticated User Navigation -->
+  <header class="app-header">
+    <div class="container app-navbar">
+      <div class="app-nav-left">
+        <a href="./index.html" class="brand-logo" aria-label="Dino Blogs Home">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <span>Dino Blogs</span>
+        </a>
+
+        <ul class="app-nav-links">
+          <li><a href="./dashboard.html" class="app-nav-link">Dashboard</a></li>
+          <li><a href="./blogs.html" class="app-nav-link active">Blogs</a></li>
+          <li><a href="./blog-create.html" class="app-nav-link">Create Blog</a></li>
+          <li><a href="./blog.html" class="app-nav-link">Sample Blog</a></li>
+        </ul>
+      </div>
+
+      <div class="app-nav-right">
+        <a href="./blog-create.html" class="btn btn-primary btn-sm hide-mobile">New Blog</a>
+
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <div class="user-pill hide-mobile">
+          <span class="avatar-circle avatar-circle--blue">MC</span>
+          <span>minh.chen</span>
+        </div>
+
+        <button type="button" id="mobile-menu-toggle" class="icon-btn mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <div class="mobile-drawer-links">
+        <a href="./dashboard.html" class="app-nav-link">Dashboard</a>
+        <a href="./blogs.html" class="app-nav-link active">Blogs</a>
+        <a href="./blog-create.html" class="app-nav-link">Create Blog</a>
+        <a href="./blog.html" class="app-nav-link">Sample Blog</a>
+        <a href="./admin-dashboard.html" class="app-nav-link">Admin Portal</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div>
+          <div class="page-eyebrow">Knowledge Stream</div>
+          <h1 class="page-title">Blogs</h1>
+          <p class="page-subtitle">Browse partial previews across the platform or manage your own published posts. Scroll down to load more automatically.</p>
+        </div>
+
+        <!-- 2-Tab Switcher: [My blogs | All] -->
+        <div class="segmented-tabs" role="tablist" aria-label="Blog scope">
+          <button type="button" class="segmented-tab" id="tab-my" data-tab="my" role="tab" aria-selected="false">
+            My Blogs
+            <span class="tab-count" id="count-my">12</span>
+          </button>
+          <button type="button" class="segmented-tab active" id="tab-all" data-tab="all" role="tab" aria-selected="true">
+            All
+            <span class="tab-count" id="count-all">28</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Sort Toolbar -->
+      <div class="feed-toolbar">
+        <div class="input-wrapper" style="flex:1;min-width:240px;max-width:460px;">
+          <input
+            type="search"
+            id="feed-search"
+            class="form-input"
+            placeholder="Search blogs by title, topic path, or author..."
+          />
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;">
+          <select id="feed-sort" class="form-select" style="width:180px;">
+            <option value="recent">Sort: Most Recent</option>
+            <option value="reads">Sort: Most Read</option>
+            <option value="likes">Sort: Most Liked</option>
+            <option value="comments">Sort: Most Discussed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Topic Filter Chips -->
+      <div class="feed-filters" id="topic-chips" aria-label="Filter by topic">
+        <button type="button" class="filter-chip active" data-topic="All">All Topics</button>
+        <button type="button" class="filter-chip" data-topic="Engineering">Engineering</button>
+        <button type="button" class="filter-chip" data-topic="Architecture">Architecture</button>
+        <button type="button" class="filter-chip" data-topic="Frontend">Frontend</button>
+        <button type="button" class="filter-chip" data-topic="Security">Security</button>
+        <button type="button" class="filter-chip" data-topic="AI & Data">AI &amp; Data</button>
+      </div>
+
+      <!-- Infinite Scroll Feed Container -->
+      <section id="blogs-feed-list" class="feed-list" aria-live="polite">
+        <!-- Partial blog preview cards rendered by js/blogs.js -->
+      </section>
+
+      <!-- Skeleton Loader (shown while fetching next batch) -->
+      <div id="feed-skeleton" style="display:none;margin-top:16px;" class="feed-list" aria-hidden="true">
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="width:28%;"></div>
+          <div class="skeleton-line" style="width:68%;height:20px;"></div>
+          <div class="skeleton-line" style="width:94%;"></div>
+          <div class="skeleton-line" style="width:76%;"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="width:24%;"></div>
+          <div class="skeleton-line" style="width:58%;height:20px;"></div>
+          <div class="skeleton-line" style="width:90%;"></div>
+          <div class="skeleton-line" style="width:65%;"></div>
+        </div>
+      </div>
+
+      <!-- IntersectionObserver Sentinel -->
+      <div id="scroll-sentinel" class="scroll-sentinel">
+        <span id="sentinel-status" class="mono">Scroll down to load more blogs...</span>
+        <button type="button" id="load-more-btn" class="btn btn-outline btn-sm">Load more</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="./js/theme.js"></script>
+  <script src="./js/blogs.js"></script>
+</body>
+</html>
