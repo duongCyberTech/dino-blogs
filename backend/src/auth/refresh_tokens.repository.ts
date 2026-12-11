@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, RefreshTokens } from '../database/database.types';
 import { Insertable, Kysely } from 'kysely';
-import { DbExecutor } from '../database/database.module';
+import { DbExecutor, KYSELY } from '../database/database.module';
 
 @Injectable()
 export class RefreshTokensRepository {
   constructor(
-    @Inject('KYSELY') private readonly db: Kysely<DB>
-  ) {}
+    @Inject(KYSELY) private readonly db: Kysely<DB>
+  ) { }
 
   findByIdForUpdate(id: string, db: DbExecutor = this.db) {
     return db.selectFrom('refresh_tokens')

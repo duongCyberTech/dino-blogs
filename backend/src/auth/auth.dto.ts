@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, MinLength, IsString, MaxLength } from 'class-validator'
+import { IsEmail, IsNotEmpty, MinLength, IsString, MaxLength, IsOptional, IsBoolean } from 'class-validator'
 import { Transform } from 'class-transformer'
 
 export class LoginRequestDto {
@@ -11,11 +11,18 @@ export class LoginRequestDto {
   @IsNotEmpty()
   @IsString()
   password!: string
+
+  @IsOptional()
+  @IsBoolean()
+  rememberMe?: boolean;
 }
 
 export class RegisterDto {
   @IsNotEmpty()
   @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @MinLength(3)
+  @MaxLength(50)
   username!: string;
 
   @IsNotEmpty()

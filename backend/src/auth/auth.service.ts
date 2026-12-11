@@ -124,7 +124,7 @@ export class AuthService {
         role: user.role as UserRole,
       };
 
-      const tokens = this.generateTokenPair(loginDetails, stored.family_id);
+      const tokens = await this.generateTokenPair(loginDetails, stored.family_id, tx);
 
       return { compromised: false as const, tokens };
     });

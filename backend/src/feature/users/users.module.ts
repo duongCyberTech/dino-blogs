@@ -6,5 +6,6 @@ import { UsersRepository } from "./users.repository";
   imports: [],
   controllers: [],
   providers: [UsersService, UsersRepository],
+  exports: [UsersService]
 })
 export class UsersModule { }

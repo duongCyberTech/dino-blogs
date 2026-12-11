@@ -31,4 +31,18 @@ export class UsersRepository {
       .where('email', '=', email)
       .executeTakeFirst();
   }
+
+  findById(id: string, db: DbExecutor = this.db): Promise<SafeUser | undefined> {
+    return db.selectFrom('users')
+      .select(SAFE_USER_COLUMNS)
+      .where('id', '=', id)
+      .executeTakeFirst();
+  }
+
+  findByUsername(username: string, db: DbExecutor = this.db): Promise<SafeUser | undefined> {
+    return db.selectFrom('users')
+      .select(SAFE_USER_COLUMNS)
+      .where('username', '=', username)
+      .executeTakeFirst();
+  }
 }
