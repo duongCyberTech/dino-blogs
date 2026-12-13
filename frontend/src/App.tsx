@@ -5,6 +5,8 @@ import { ThemeToggle } from './components/ui/ThemeToggle';
 import { Toast } from './components/ui/Toast';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TopicDetailPage } from './pages/TopicDetailPage';
+import { TopicsPage } from './pages/TopicsPage';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 import { logoutLocal, refreshSessionThunk } from './store/slices/authSlice';
 import { showToast } from './store/slices/uiSlice';
@@ -31,7 +33,15 @@ function HomePlaceholder() {
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <header className="border-b border-[var(--border-default)] bg-[var(--bg-nav)] backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6">
-          <BrandLogo />
+          <div className="flex items-center gap-6">
+            <BrandLogo />
+            <Link
+              to="/topics"
+              className="rounded-[10px] px-3 py-1.5 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+            >
+              Topics
+            </Link>
+          </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <Link
@@ -81,10 +91,16 @@ function HomePlaceholder() {
             </>
           ) : (
             <>
+              <Link
+                to="/topics"
+                className="rounded-[10px] bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)]"
+              >
+                Explore Topics
+              </Link>
               <button
                 type="button"
                 onClick={handleRefresh}
-                className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)]"
+                className="cursor-pointer rounded-[10px] border border-[var(--border-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-muted)]"
               >
                 Refresh Token
               </button>
@@ -124,6 +140,8 @@ export function App() {
         <Route path="/" element={<HomePlaceholder />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/topics" element={<TopicsPage />} />
+        <Route path="/topics/:id" element={<TopicDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Toast />

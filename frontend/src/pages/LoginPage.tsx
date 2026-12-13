@@ -65,7 +65,7 @@ export function LoginPage() {
 
     if (loginThunk.fulfilled.match(result)) {
       dispatch(showToast({ message: `Signed in as ${normalizedEmail}`, type: 'success' }));
-      navigate('/');
+      navigate('/topics');
     } else {
       const msg = result.payload?.message ?? 'Invalid email or password.';
       dispatch(showToast({ message: msg, type: 'error' }));
