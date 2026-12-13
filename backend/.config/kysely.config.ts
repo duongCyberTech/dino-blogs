@@ -10,5 +10,6 @@ export default defineConfig({
   }),
   migrations: {
     migrationFolder: '../src/database/migrations',
+    allowUnorderedMigrations: true
   },
 });

@@ -8,6 +8,9 @@ import { UsersModule } from './feature/users/users.module';
 import { DatabaseModule } from './database/database.module';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { BlogsModule } from './feature/blogs/blogs.module';
+import { SectionsModule } from './feature/sections/sections.module';
+import { TopicsModule } from './feature/topics/topics.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -26,7 +29,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     DatabaseModule,
     JwtModule,
-    PassportModule
+    PassportModule,
+    BlogsModule,
+    SectionsModule,
+    TopicsModule
   ],
   controllers: [AppController],
   providers: [AppService],

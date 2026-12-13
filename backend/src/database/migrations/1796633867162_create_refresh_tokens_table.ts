@@ -7,7 +7,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 	// For more info, see: https://kysely.dev/docs/migrations
 	await db.schema
 		.createTable('refresh_tokens')
-		.addColumn('id', 'uuid', (col) => col.primaryKey().defaultTo(sql`uuidv7()`))
+		.addColumn('id', 'uuid', (col) => col.primaryKey())
 		.addColumn('user_id', 'uuid', (col) => col.notNull())
 		.addColumn('family_id', 'uuid', (col) => col.notNull())
 		.addColumn('token_hash', 'text', (col) => col.notNull().unique())

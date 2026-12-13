@@ -7,7 +7,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 	// For more info, see: https://kysely.dev/docs/migrations
 	await db.schema
 		.createTable('topics')
-		.addColumn('id', 'uuid', col => col.primaryKey().defaultTo(sql`uuidv7()`))
+		.addColumn('id', 'uuid', col => col.primaryKey())
 		.addColumn('title', 'text', col => col.notNull())
 		.addColumn('content', 'text', col => col.notNull())
 		.addColumn('created_at', 'timestamp', col => col.notNull().defaultTo(sql`now()`))

@@ -12,7 +12,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 
 	await db.schema
 		.createTable('users')
-		.addColumn('id', 'uuid', (col) => col.primaryKey().defaultTo(sql`uuidv7()`))
+		.addColumn('id', 'uuid', (col) => col.primaryKey())
 		.addColumn('username', 'text', col => col.notNull().unique())
 		.addColumn('email', 'text', col => col.notNull().unique())
 		.addColumn('password', 'text', col => col.notNull())

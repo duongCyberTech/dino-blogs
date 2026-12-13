@@ -12,7 +12,7 @@ export const SAFE_USER_COLUMNS = [
 
 export type UserRecord = Selectable<Users>;
 export type SafeUser = Omit<UserRecord, 'password'>;
-export type NewUser = Insertable<Users>;
+export type NewUser = Omit<Insertable<Users>, 'id'>;
 export type CreateUserInput = {
   username: string;
   email: string;
