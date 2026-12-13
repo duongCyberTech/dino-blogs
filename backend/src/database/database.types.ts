@@ -432,6 +432,8 @@ export interface Blogs {
   created_at: Generated<Timestamp | null>;
   id: string;
   title: string;
+  topic_id: string | null;
+  updated_at: Generated<Timestamp | null>;
 }
 
 export interface ExtensionsPgStatStatements {
@@ -686,6 +688,12 @@ export interface Topics {
   user_id: string;
 }
 
+export interface TopicTrees {
+  depth: number;
+  subtopic_id: string;
+  topic_id: string;
+}
+
 export interface Users {
   created_at: Generated<Timestamp>;
   email: string;
@@ -766,6 +774,7 @@ export interface DB {
   "storage.s3_multipart_uploads": StorageS3MultipartUploads;
   "storage.s3_multipart_uploads_parts": StorageS3MultipartUploadsParts;
   "storage.vector_indexes": StorageVectorIndexes;
+  topic_trees: TopicTrees;
   topics: Topics;
   users: Users;
   "vault.decrypted_secrets": VaultDecryptedSecrets;

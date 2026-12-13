@@ -171,6 +171,7 @@ Reserved strictly for form validation and password strength indicators so they n
 | **Blogs Feed (Infinite Scroll)** | [`blogs.html`](./blogs.html) | Two-tab switcher (`My Blogs` \| `All`) with live counts, search/sort/topic filters, partial blog preview cards with bottom excerpt fade and asset thumbnails, and `IntersectionObserver`-driven infinite scrolling with skeleton loaders |
 | **Blog Detail & Owner Edit** | [`blog.html`](./blog.html) | Sticky nested Section Tree outline sidebar, full article rendering respecting `section.layout` presets, interactive Likes & Comments, and an **Owner View** bar allowing the author to toggle inline Edit Mode for title, summary, section text, and `section.layout` |
 | **Blog Creation Studio** | [`blog-create.html`](./blog-create.html) | 3-step guided flow: **01** Choose or Create Topic (`topics` / `topic_trees`) -> **02** Create Blog Metadata (`blogs`) -> **03** Build Sections & Subsections (`sections` / `section_trees`) with text, assets, visual `section.layout` picker, live JSON inspector, and live rendered preview |
+| **Topic List & Create Topic Modal** | [`topics.html`](./topics.html) | Summary KPI strip (Total / Root / Subtopics / My Topics), scope tabs (`All` \| `My Topics` \| `Root Only`), search, **Grid / Tree** layout switcher, primary **Create Topic** button, inline `+ Subtopic` triggers, and an accessible **Create Topic Modal** (`title`, optional `parent_topic_id` with live hierarchy path preview, `content`) |
 
 ### 6.2 Admin Side
 
@@ -218,6 +219,7 @@ ui-designs/
 ├── register.html         # Register Page mock
 ├── dashboard.html        # User Dashboard (create blog + top read/like/comment charts)
 ├── blogs.html            # Blogs Feed ([My Blogs | All] + partial previews + infinite scroll)
+├── topics.html           # Topic List Page (Grid/Tree views + Create Topic button & modal)
 ├── blog.html             # Blog Detail Viewer & Owner Inline Editor
 ├── blog-create.html      # 3-Step Blog Creation Studio (Topic -> Blog -> Sections & section.layout)
 ├── admin-dashboard.html  # Admin Dashboard (telemetry, health, moderation queue)
@@ -227,13 +229,15 @@ ui-designs/
 │   ├── base.css          # Reset, buttons, inputs, navbar, badges, toast, footer
 │   ├── landing.css       # Landing page layout, hero preview, feed cards, features
 │   ├── auth.css          # Split-screen auth pages & password strength meter
-│   └── app.css           # Authenticated user shell, charts, infinite feed, editor, admin shell
+│   ├── app.css           # Authenticated user shell, charts, infinite feed, editor, admin shell
+│   └── topics.css        # Topic list KPIs, Grid/Tree views, and Create Topic modal
 └── js/
     ├── theme.js          # Light/Dark mode persistence + mobile menu + toast helper
     ├── landing.js        # Topic filtering, live search, bookmarking, interactive preview
     ├── auth.js           # DTO-aligned validation, password toggle, strength meter, mock submit
     ├── dashboard.js      # Top blogs leaderboard charts (reads/likes/comments) & quick draft
     ├── blogs.js          # [My Blogs | All] tab state, filtering & IntersectionObserver infinite scroll
+    ├── topics.js         # Topic list state, Grid/Tree rendering, Create Topic modal & validation
     ├── blog.js           # Full blog renderer, section.layout display, owner edit mode, comments
     ├── blog-create.js    # 3-step creation flow, topic creator, section tree & section.layout JSON
     └── admin.js          # Admin activity chart, moderation actions, config dirty-state tracking
