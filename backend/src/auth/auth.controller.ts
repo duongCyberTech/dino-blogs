@@ -9,12 +9,23 @@ import {
   UnauthorizedException
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { LoginRequestDto, RegisterDto, LoginResponseDto } from './auth.dto';
 import type { Response, Request } from 'express';
 
 const REFRESH_COOKIE_NAME = 'refresh_token';
 
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -24,6 +35,13 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Sign in with email and password',
+    description: 'Authenticates the user, returns a JWT access token, and sets an HttpOnly `refresh_token` cookie.',
+  })
+  @ApiOkResponse({ type: LoginResponseDto, description: 'Authenticated successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid request payload' })
+  @ApiUnauthorizedResponse({ description: 'Invalid credentials' })
   async login(
     @Body() payload: LoginRequestDto,
     @Res({ passthrough: true }) res: Response
@@ -37,6 +55,13 @@ export class AuthController {
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Register a new user account',
+    description: 'Creates a new user, returns a JWT access token, and sets an HttpOnly `refresh_token` cookie.',
+  })
+  @ApiCreatedResponse({ type: LoginResponseDto, description: 'Account created successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid request payload' })
+  @ApiConflictResponse({ description: 'Email or username already exists' })
   async register(
     @Body() data: RegisterDto,
     @Res({ passthrough: true }) res: Response
@@ -49,6 +74,13 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
+  @ApiCookieAuth('refresh_token')
+  @ApiOperation({
+    summary: 'Refresh access token',
+    description: 'Rotates the HttpOnly `refresh_token` cookie and returns a new JWT access token.',
+  })
+  @ApiOkResponse({ type: LoginResponseDto, description: 'Tokens refreshed successfully' })
+  @ApiUnauthorizedResponse({ description: 'Missing, expired, invalid, or reused refresh token' })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,

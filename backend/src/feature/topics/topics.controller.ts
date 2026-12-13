@@ -1,17 +1,39 @@
 import { Body, Controller, DefaultValuePipe, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { TopicsService } from './topics.service';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
-import { CreateTopicDto } from './topics.dto';
+import {
+  CreateTopicDto,
+  PaginatedTopicsResponseDto,
+  TopicNodeResponseDto,
+  TopicResponseDto,
+} from './topics.dto';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import type { PaginationOptions } from '../../database/paginator';
 import type { TopicParams } from './topics.types';
 
+@ApiTags('Topics')
+@ApiBearerAuth('bearer')
 @Controller('topics')
 @UseGuards(JwtAuthGuard)
 export class TopicsController {
   constructor(private readonly topicsService: TopicsService) {}
 
   @Post()
+  @ApiOperation({ summary: 'Create a new topic' })
+  @ApiCreatedResponse({ type: TopicResponseDto, description: 'Topic created successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid topic payload' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid bearer token' })
   createTopic(
     @CurrentUser('sub') user_id: string,
     @Body() data: CreateTopicDto
@@ -20,6 +42,11 @@ export class TopicsController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'List topics with pagination' })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1, description: 'Page number (1-indexed)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10, description: 'Items per page' })
+  @ApiOkResponse({ type: PaginatedTopicsResponseDto, description: 'Paginated list of topics' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid bearer token' })
   getRootTopics(
     @Query(new DefaultValuePipe({ limit: 10, page: 1 })) options: PaginationOptions
   ) {
@@ -27,6 +54,18 @@ export class TopicsController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get subtopics descending from a topic node' })
+  @ApiParam({ name: 'id', format: 'uuid', description: 'Root topic UUID' })
+  @ApiQuery({
+    name: 'max_depth',
+    required: false,
+    type: Number,
+    example: 1,
+    description: 'Maximum traversal depth from the topic node',
+  })
+  @ApiOkResponse({ type: TopicNodeResponseDto, isArray: true, description: 'Descendant topic nodes' })
+  @ApiBadRequestResponse({ description: 'Invalid topic UUID' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid bearer token' })
   getTopicsFromNode(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() params: TopicParams

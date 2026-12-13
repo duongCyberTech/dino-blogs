@@ -22,7 +22,7 @@ export class TopicTreesRepository extends BaseRepository {
       .execute();
 
     if (parentId) {
-      const result = await trx.insertInto('topic_trees')
+      await trx.insertInto('topic_trees')
         .columns(['topic_id', 'subtopic_id', 'depth'])
         .expression((eb) => 
           eb.selectFrom('topic_trees')
@@ -30,12 +30,10 @@ export class TopicTreesRepository extends BaseRepository {
               'topic_id',
               eb.val(nodeId).as('subtopic_id'),
               sql<number>`depth + 1`.as('depth'),
-            ]).where('subtopic_id', '=', parentId),
-        ).executeTakeFirst();
-
-      if (!result || result.numInsertedOrUpdatedRows === 0n) {
-        throw new Error(`Parent topic ${parentId} not found in topic_trees`);
-      }
+            ])
+            .where('topic_id', '!=', nodeId)
+            .where('subtopic_id', '=', parentId),
+        ).executeTakeFirstOrThrow();
     }
   }
 }
