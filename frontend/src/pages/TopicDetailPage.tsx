@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { isTopicRootOwner } from '../api/topics.api';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CreateTopicModal } from '../components/topics/CreateTopicModal';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
@@ -81,7 +82,7 @@ export function TopicDetailPage() {
     );
   }
 
-  const isMine = Boolean(topic && user && topic.user_id === user.id);
+  const canManage = isTopicRootOwner(topic, user?.id);
 
   return (
     <AppLayout>
@@ -107,9 +108,14 @@ export function TopicDetailPage() {
               <span className="rounded-full bg-[var(--text-primary)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--bg-canvas)]">
                 Topic Node
               </span>
-              {isMine && (
+              {canManage && (
                 <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-text)]">
-                  Created by Me
+                  Root Owner
+                </span>
+              )}
+              {topic && !canManage && (
+                <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-muted)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+                  Read-only
                 </span>
               )}
               <span className="font-mono text-xs text-[var(--text-muted)]">{id}</span>
@@ -147,26 +153,28 @@ export function TopicDetailPage() {
             >
               ← All Topics
             </Link>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-[var(--accent-hover)] hover:shadow-[var(--shadow-blue)]"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-[var(--accent-hover)] hover:shadow-[var(--shadow-blue)]"
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Add Subtopic
-            </button>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Subtopic
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -236,15 +244,19 @@ export function TopicDetailPage() {
               No subtopics found at depth ≤ {maxDepth}
             </p>
             <p className="mb-4 text-xs text-[var(--text-secondary)]">
-              Add a subtopic underneath this node to expand the knowledge hierarchy.
+              {canManage
+                ? 'Add a subtopic underneath this node to expand the knowledge hierarchy.'
+                : 'Only the root owner of this topic tree can add or modify subtopics.'}
             </p>
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
-            >
-              + Add Subtopic
-            </button>
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+              >
+                + Add Subtopic
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
@@ -309,18 +321,20 @@ export function TopicDetailPage() {
         </div>
       </section>
 
-      <CreateTopicModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        topics={items}
-        lockedParent={{
-          id,
-          title: topic ? topic.title : `Topic ${id.slice(0, 8)}`,
-        }}
-        onCreated={() => {
-          void dispatch(fetchTopicSubtopicsThunk({ topicId: id, maxDepth }));
-        }}
-      />
+      {canManage && (
+        <CreateTopicModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          topics={items}
+          lockedParent={{
+            id,
+            title: topic ? topic.title : `Topic ${id.slice(0, 8)}`,
+          }}
+          onCreated={() => {
+            void dispatch(fetchTopicSubtopicsThunk({ topicId: id, maxDepth }));
+          }}
+        />
+      )}
     </AppLayout>
   );
 }

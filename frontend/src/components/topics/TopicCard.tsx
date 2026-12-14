@@ -4,6 +4,7 @@ import type { Topic, TopicNode } from '../../api/topics.api';
 interface TopicCardProps {
   topic: Topic;
   isMine: boolean;
+  canManage: boolean;
   loadedSubtopics?: TopicNode[];
   onAddSubtopic: (topicId: string) => void;
 }
@@ -18,7 +19,13 @@ function formatDate(iso: string): string {
   });
 }
 
-export function TopicCard({ topic, isMine, loadedSubtopics, onAddSubtopic }: TopicCardProps) {
+export function TopicCard({
+  topic,
+  isMine,
+  canManage,
+  loadedSubtopics,
+  onAddSubtopic,
+}: TopicCardProps) {
   return (
     <article className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)] hover:shadow-[var(--shadow-lg)]">
       <div>
@@ -77,13 +84,15 @@ export function TopicCard({ topic, isMine, loadedSubtopics, onAddSubtopic }: Top
         </span>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => onAddSubtopic(topic.id)}
-            className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
-          >
-            + Subtopic
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => onAddSubtopic(topic.id)}
+              className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
+            >
+              + Subtopic
+            </button>
+          )}
           <Link
             to={`/topics/${topic.id}`}
             className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-muted)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-white"

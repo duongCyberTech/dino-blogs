@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { Topic } from '../../api/topics.api';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { isTopicRootOwner, type Topic } from '../../api/topics.api';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { clearCreateTopicError, createTopicThunk } from '../../store/slices/topicsSlice';
 import { showToast } from '../../store/slices/uiSlice';
@@ -28,11 +28,22 @@ function CreateTopicModalContent({
   onCreated,
 }: CreateTopicModalProps) {
   const dispatch = useAppDispatch();
+  const currentUserId = useAppSelector((state) => state.auth.user?.id);
   const { createStatus, createError, createFieldErrors } = useAppSelector((state) => state.topics);
+
+  const ownedParentTopics = useMemo(
+    () => topics.filter((item) => isTopicRootOwner(item, currentUserId)),
+    [topics, currentUserId],
+  );
+
+  const validDefaultParentId =
+    defaultParentId && ownedParentTopics.some((item) => item.id === defaultParentId)
+      ? defaultParentId
+      : '';
 
   const [title, setTitle] = useState('');
   const [parentTopicId, setParentTopicId] = useState<string>(
-    lockedParent?.id ?? defaultParentId ?? '',
+    lockedParent?.id ?? validDefaultParentId,
   );
   const [content, setContent] = useState('');
   const [titleError, setTitleError] = useState('');
@@ -61,7 +72,7 @@ function CreateTopicModalContent({
 
   const selectedParent =
     lockedParent ??
-    (parentTopicId ? topics.find((item) => item.id === parentTopicId) ?? null : null);
+    (parentTopicId ? ownedParentTopics.find((item) => item.id === parentTopicId) ?? null : null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -260,12 +271,18 @@ function CreateTopicModalContent({
                   className="h-11 w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:shadow-[var(--focus-ring)]"
                 >
                   <option value="">None (Create as Root Topic)</option>
-                  {topics.map((topic) => (
+                  {ownedParentTopics.map((topic) => (
                     <option key={topic.id} value={topic.id}>
                       {topic.title}
                     </option>
                   ))}
                 </select>
+              )}
+
+              {!lockedParent && (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Only topics where you are the root owner can accept new subtopics.
+                </p>
               )}
 
               {/* Live Path Preview */}

@@ -5,6 +5,8 @@ export interface Topic {
   title: string;
   content: string;
   user_id: string;
+  root_topic_id?: string | null;
+  root_owner_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -14,8 +16,25 @@ export interface TopicNode {
   title: string;
   content: string;
   depth: number;
+  user_id?: string;
+  root_topic_id?: string | null;
+  root_owner_id?: string | null;
   created_at?: string;
   updated_at?: string;
+}
+
+/**
+ * Multi-level entity rule: only the root owner can create, update, or delete
+ * nodes within a topic tree. Uses `root_owner_id` when returned by the API,
+ * falling back to `user_id` until backend exposes root ownership metadata.
+ */
+export function isTopicRootOwner(
+  topic: Pick<Topic, 'user_id' | 'root_owner_id'> | null | undefined,
+  currentUserId: string | null | undefined,
+): boolean {
+  if (!topic || !currentUserId) return false;
+  const effectiveRootOwnerId = topic.root_owner_id ?? topic.user_id;
+  return effectiveRootOwnerId === currentUserId;
 }
 
 export interface PaginationMeta {

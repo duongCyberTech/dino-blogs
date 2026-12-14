@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { isTopicRootOwner } from '../api/topics.api';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CreateTopicModal } from '../components/topics/CreateTopicModal';
 import { TopicCard } from '../components/topics/TopicCard';
@@ -408,15 +409,20 @@ export function TopicsPage() {
           aria-live="polite"
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {filteredTopics.map((topic) => (
-            <TopicCard
-              key={topic.id}
-              topic={topic}
-              isMine={Boolean(user && topic.user_id === user.id)}
-              loadedSubtopics={subtopicsByTopicId[topic.id]}
-              onAddSubtopic={(parentId) => openCreateModal(parentId)}
-            />
-          ))}
+          {filteredTopics.map((topic) => {
+            const isMine = Boolean(user && topic.user_id === user.id);
+            const canManage = isTopicRootOwner(topic, user?.id);
+            return (
+              <TopicCard
+                key={topic.id}
+                topic={topic}
+                isMine={isMine}
+                canManage={canManage}
+                loadedSubtopics={subtopicsByTopicId[topic.id]}
+                onAddSubtopic={(parentId) => openCreateModal(parentId)}
+              />
+            );
+          })}
         </section>
       ) : (
         /* Tree View */
@@ -428,14 +434,19 @@ export function TopicsPage() {
             <span>Click the chevron on any topic to load its nested subtopics via API.</span>
             <span className="font-mono">max_depth=3</span>
           </div>
-          {filteredTopics.map((topic) => (
-            <TopicTreeRow
-              key={topic.id}
-              topic={topic}
-              isMine={Boolean(user && topic.user_id === user.id)}
-              onAddSubtopic={(parentId) => openCreateModal(parentId)}
-            />
-          ))}
+          {filteredTopics.map((topic) => {
+            const isMine = Boolean(user && topic.user_id === user.id);
+            const canManage = isTopicRootOwner(topic, user?.id);
+            return (
+              <TopicTreeRow
+                key={topic.id}
+                topic={topic}
+                isMine={isMine}
+                canManage={canManage}
+                onAddSubtopic={(parentId) => openCreateModal(parentId)}
+              />
+            );
+          })}
         </section>
       )}
 

@@ -7,10 +7,11 @@ import { fetchTopicSubtopicsThunk } from '../../store/slices/topicsSlice';
 interface TopicTreeRowProps {
   topic: Topic;
   isMine: boolean;
+  canManage: boolean;
   onAddSubtopic: (topicId: string) => void;
 }
 
-export function TopicTreeRow({ topic, isMine, onAddSubtopic }: TopicTreeRowProps) {
+export function TopicTreeRow({ topic, isMine, canManage, onAddSubtopic }: TopicTreeRowProps) {
   const dispatch = useAppDispatch();
   const [expanded, setExpanded] = useState(false);
 
@@ -80,13 +81,15 @@ export function TopicTreeRow({ topic, isMine, onAddSubtopic }: TopicTreeRowProps
         </div>
 
         <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0">
-          <button
-            type="button"
-            onClick={() => onAddSubtopic(topic.id)}
-            className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
-          >
-            + Subtopic
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => onAddSubtopic(topic.id)}
+              className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
+            >
+              + Subtopic
+            </button>
+          )}
           <Link
             to={`/topics/${topic.id}`}
             className="rounded-lg bg-[var(--bg-muted)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-primary)] hover:text-white"
