@@ -14,6 +14,7 @@ import {
 } from '../store/slices/topicsSlice';
 
 const PAGE_LIMIT = 12;
+const SEARCH_DEBOUNCE_MS = 300;
 
 export function TopicsPage() {
   const dispatch = useAppDispatch();
@@ -22,13 +23,27 @@ export function TopicsPage() {
     useAppSelector((state) => state.topics);
 
   const [page, setPage] = useState(1);
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery.trim());
   const [modalOpen, setModalOpen] = useState(false);
   const [modalParentId, setModalParentId] = useState<string | null>(null);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
     if (!isAuthenticated) return;
-    void dispatch(fetchTopicsThunk({ page, limit: PAGE_LIMIT }));
-  }, [dispatch, isAuthenticated, page]);
+    void dispatch(
+      fetchTopicsThunk({
+        page,
+        limit: PAGE_LIMIT,
+        search: debouncedSearch || undefined,
+      }),
+    );
+  }, [dispatch, isAuthenticated, page, debouncedSearch]);
 
   const myTopicsCount = useMemo(() => {
     if (!user) return 0;
@@ -36,19 +51,11 @@ export function TopicsPage() {
   }, [items, user]);
 
   const filteredTopics = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return items.filter((topic) => {
-      if (scope === 'mine' && user && topic.user_id !== user.id) {
-        return false;
-      }
-      if (!query) return true;
-      return (
-        topic.title.toLowerCase().includes(query) ||
-        topic.content.toLowerCase().includes(query) ||
-        topic.id.toLowerCase().includes(query)
-      );
-    });
-  }, [items, scope, searchQuery, user]);
+    if (scope === 'mine' && user) {
+      return items.filter((topic) => topic.user_id === user.id);
+    }
+    return items;
+  }, [items, scope, user]);
 
   function openCreateModal(parentId: string | null = null) {
     setModalParentId(parentId);
@@ -241,9 +248,12 @@ export function TopicsPage() {
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => dispatch(setTopicSearchQuery(e.target.value))}
-              placeholder="Filter loaded topics..."
-              aria-label="Filter loaded topics"
+              onChange={(e) => {
+                dispatch(setTopicSearchQuery(e.target.value));
+                setPage(1);
+              }}
+              placeholder="Search topics by title or content..."
+              aria-label="Search topics"
               className="h-10 w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] pl-9 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:shadow-[var(--focus-ring)]"
             />
           </div>
@@ -314,7 +324,15 @@ export function TopicsPage() {
 
           <button
             type="button"
-            onClick={() => void dispatch(fetchTopicsThunk({ page, limit: PAGE_LIMIT }))}
+            onClick={() =>
+              void dispatch(
+                fetchTopicsThunk({
+                  page,
+                  limit: PAGE_LIMIT,
+                  search: debouncedSearch || undefined,
+                }),
+              )
+            }
             disabled={status === 'loading'}
             aria-label="Refresh topics"
             title="Refresh topics"
@@ -348,7 +366,15 @@ export function TopicsPage() {
           <span>{error}</span>
           <button
             type="button"
-            onClick={() => void dispatch(fetchTopicsThunk({ page, limit: PAGE_LIMIT }))}
+            onClick={() =>
+              void dispatch(
+                fetchTopicsThunk({
+                  page,
+                  limit: PAGE_LIMIT,
+                  search: debouncedSearch || undefined,
+                }),
+              )
+            }
             className="cursor-pointer rounded-lg border border-[var(--status-error)]/40 px-3 py-1 text-xs font-semibold hover:bg-[var(--status-error)] hover:text-white"
           >
             Retry
@@ -375,31 +401,32 @@ export function TopicsPage() {
         /* Empty State */
         <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-14 text-center">
           <h2 className="mb-1.5 text-lg font-bold text-[var(--text-primary)]">
-            {items.length === 0 ? 'No topics yet' : 'No matching topics'}
+            {debouncedSearch || scope === 'mine' ? 'No matching topics' : 'No topics yet'}
           </h2>
           <p className="mb-5 max-w-[380px] text-sm text-[var(--text-secondary)]">
-            {items.length === 0
-              ? 'Create your first knowledge topic to start organizing blogs and subtopics.'
-              : 'Try adjusting your search filter or switching back to All topics.'}
+            {debouncedSearch || scope === 'mine'
+              ? 'Try adjusting your search query or switching back to All topics.'
+              : 'Create your first knowledge topic to start organizing blogs and subtopics.'}
           </p>
-          {items.length === 0 ? (
+          {debouncedSearch || scope === 'mine' ? (
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(setTopicSearchQuery(''));
+                dispatch(setTopicScope('all'));
+                setPage(1);
+              }}
+              className="cursor-pointer rounded-[10px] border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
+            >
+              Reset Filters
+            </button>
+          ) : (
             <button
               type="button"
               onClick={() => openCreateModal(null)}
               className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)]"
             >
               + Create First Topic
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                dispatch(setTopicSearchQuery(''));
-                dispatch(setTopicScope('all'));
-              }}
-              className="cursor-pointer rounded-[10px] border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
-            >
-              Reset Filters
             </button>
           )}
         </div>
@@ -484,7 +511,13 @@ export function TopicsPage() {
         topics={items}
         defaultParentId={modalParentId}
         onCreated={() => {
-          void dispatch(fetchTopicsThunk({ page: 1, limit: PAGE_LIMIT }));
+          void dispatch(
+            fetchTopicsThunk({
+              page: 1,
+              limit: PAGE_LIMIT,
+              search: debouncedSearch || undefined,
+            }),
+          );
           if (page !== 1) setPage(1);
         }}
       />

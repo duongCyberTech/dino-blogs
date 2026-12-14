@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchTopicsThunk, fetchTopicSubtopicsThunk } from '../store/slices/topicsSlice';
 
 const DEPTH_OPTIONS = [1, 2, 3, 5] as const;
+const SEARCH_DEBOUNCE_MS = 300;
 
 function formatDate(iso?: string): string {
   if (!iso) return '—';
@@ -28,6 +29,8 @@ export function TopicDetailPage() {
     useAppSelector((state) => state.topics);
 
   const [maxDepth, setMaxDepth] = useState<number>(3);
+  const [subtopicSearch, setSubtopicSearch] = useState('');
+  const [debouncedSubtopicSearch, setDebouncedSubtopicSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
 
   const topic = useMemo(() => items.find((item) => item.id === id) ?? null, [items, id]);
@@ -36,9 +39,22 @@ export function TopicDetailPage() {
   const subtopicsError = id ? subtopicsErrorByTopicId[id] ?? null : null;
 
   useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSubtopicSearch(subtopicSearch.trim());
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [subtopicSearch]);
+
+  useEffect(() => {
     if (!isAuthenticated || !id) return;
-    void dispatch(fetchTopicSubtopicsThunk({ topicId: id, maxDepth }));
-  }, [dispatch, isAuthenticated, id, maxDepth]);
+    void dispatch(
+      fetchTopicSubtopicsThunk({
+        topicId: id,
+        maxDepth,
+        search: debouncedSubtopicSearch || undefined,
+      }),
+    );
+  }, [dispatch, isAuthenticated, id, maxDepth, debouncedSubtopicSearch]);
 
   useEffect(() => {
     if (!isAuthenticated || topic || listStatus !== 'idle') return;
@@ -188,27 +204,57 @@ export function TopicDetailPage() {
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
               Nested descendants fetched from{' '}
-              <code className="font-mono">GET /topics/:id?max_depth={maxDepth}</code>
+              <code className="font-mono">
+                GET /topics/:id?max_depth={maxDepth}
+                {debouncedSubtopicSearch ? `&search=${debouncedSubtopicSearch}` : ''}
+              </code>
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-[var(--text-muted)]">Max Depth:</span>
-            <div className="inline-flex rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-muted)] p-1">
-              {DEPTH_OPTIONS.map((depth) => (
-                <button
-                  key={depth}
-                  type="button"
-                  onClick={() => setMaxDepth(depth)}
-                  className={`cursor-pointer rounded-[7px] px-2.5 py-1 font-mono text-xs font-semibold transition-all ${
-                    maxDepth === depth
-                      ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {depth}
-                </button>
-              ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[200px] sm:w-[240px]">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                value={subtopicSearch}
+                onChange={(e) => setSubtopicSearch(e.target.value)}
+                placeholder="Search subtopics..."
+                aria-label="Search subtopics"
+                className="h-9 w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] pl-8 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:shadow-[var(--focus-ring)]"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs text-[var(--text-muted)]">Max Depth:</span>
+              <div className="inline-flex rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-muted)] p-1">
+                {DEPTH_OPTIONS.map((depth) => (
+                  <button
+                    key={depth}
+                    type="button"
+                    onClick={() => setMaxDepth(depth)}
+                    className={`cursor-pointer rounded-[7px] px-2.5 py-1 font-mono text-xs font-semibold transition-all ${
+                      maxDepth === depth
+                        ? 'bg-[var(--bg-surface)] text-[var(--accent-text)] shadow-xs'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {depth}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -221,7 +267,15 @@ export function TopicDetailPage() {
             <span>{subtopicsError}</span>
             <button
               type="button"
-              onClick={() => void dispatch(fetchTopicSubtopicsThunk({ topicId: id, maxDepth }))}
+              onClick={() =>
+                void dispatch(
+                  fetchTopicSubtopicsThunk({
+                    topicId: id,
+                    maxDepth,
+                    search: debouncedSubtopicSearch || undefined,
+                  }),
+                )
+              }
               className="cursor-pointer rounded-lg border border-[var(--status-error)]/40 px-3 py-1 text-xs font-semibold hover:bg-[var(--status-error)] hover:text-white"
             >
               Retry
@@ -241,21 +295,35 @@ export function TopicDetailPage() {
         ) : subtopics.length === 0 ? (
           <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-10 text-center">
             <p className="mb-1 text-sm font-bold text-[var(--text-primary)]">
-              No subtopics found at depth ≤ {maxDepth}
+              {debouncedSubtopicSearch
+                ? `No subtopics matching "${debouncedSubtopicSearch}"`
+                : `No subtopics found at depth ≤ ${maxDepth}`}
             </p>
             <p className="mb-4 text-xs text-[var(--text-secondary)]">
-              {canManage
-                ? 'Add a subtopic underneath this node to expand the knowledge hierarchy.'
-                : 'Only the root owner of this topic tree can add or modify subtopics.'}
+              {debouncedSubtopicSearch
+                ? 'Try a different search term or clear the search filter.'
+                : canManage
+                  ? 'Add a subtopic underneath this node to expand the knowledge hierarchy.'
+                  : 'Only the root owner of this topic tree can add or modify subtopics.'}
             </p>
-            {canManage && (
+            {debouncedSubtopicSearch ? (
               <button
                 type="button"
-                onClick={() => setModalOpen(true)}
-                className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+                onClick={() => setSubtopicSearch('')}
+                className="cursor-pointer rounded-[10px] border border-[var(--border-strong)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
               >
-                + Add Subtopic
+                Clear Search
               </button>
+            ) : (
+              canManage && (
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+                >
+                  + Add Subtopic
+                </button>
+              )
             )}
           </div>
         ) : (
@@ -331,7 +399,13 @@ export function TopicDetailPage() {
             title: topic ? topic.title : `Topic ${id.slice(0, 8)}`,
           }}
           onCreated={() => {
-            void dispatch(fetchTopicSubtopicsThunk({ topicId: id, maxDepth }));
+            void dispatch(
+              fetchTopicSubtopicsThunk({
+                topicId: id,
+                maxDepth,
+                search: debouncedSubtopicSearch || undefined,
+              }),
+            );
           }}
         />
       )}

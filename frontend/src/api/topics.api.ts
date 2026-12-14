@@ -54,6 +54,7 @@ export interface PaginatedResult<T> {
 export interface FetchTopicsParams {
   page?: number;
   limit?: number;
+  search?: string;
 }
 
 export interface CreateTopicPayload {
@@ -66,10 +67,12 @@ export function fetchTopicsApi(
   accessToken: string,
   params: FetchTopicsParams = {},
 ): Promise<PaginatedResult<Topic>> {
-  const search = new URLSearchParams();
-  if (params.page !== undefined) search.set('page', String(params.page));
-  if (params.limit !== undefined) search.set('limit', String(params.limit));
-  const qs = search.toString();
+  const query = new URLSearchParams();
+  if (params.page !== undefined) query.set('page', String(params.page));
+  if (params.limit !== undefined) query.set('limit', String(params.limit));
+  const trimmedSearch = params.search?.trim();
+  if (trimmedSearch) query.set('search', trimmedSearch);
+  const qs = query.toString();
 
   return apiRequest<PaginatedResult<Topic>>(`/topics${qs ? `?${qs}` : ''}`, {
     method: 'GET',
@@ -81,9 +84,12 @@ export function fetchTopicSubtopicsApi(
   accessToken: string,
   topicId: string,
   maxDepth = 3,
+  search?: string,
 ): Promise<TopicNode[]> {
-  const search = new URLSearchParams({ max_depth: String(maxDepth) });
-  return apiRequest<TopicNode[]>(`/topics/${encodeURIComponent(topicId)}?${search.toString()}`, {
+  const query = new URLSearchParams({ max_depth: String(maxDepth) });
+  const trimmedSearch = search?.trim();
+  if (trimmedSearch) query.set('search', trimmedSearch);
+  return apiRequest<TopicNode[]>(`/topics/${encodeURIComponent(topicId)}?${query.toString()}`, {
     method: 'GET',
     accessToken,
   });

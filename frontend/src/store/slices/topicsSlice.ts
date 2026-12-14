@@ -87,28 +87,31 @@ export const fetchTopicsThunk = createAsyncThunk<
 
 export const fetchTopicSubtopicsThunk = createAsyncThunk<
   { topicId: string; nodes: TopicNode[] },
-  { topicId: string; maxDepth?: number },
+  { topicId: string; maxDepth?: number; search?: string },
   { state: RootState; rejectValue: RejectPayload }
->('topics/fetchSubtopics', async ({ topicId, maxDepth = 3 }, { getState, rejectWithValue }) => {
-  const token = getState().auth.accessToken;
-  if (!token) {
-    return rejectWithValue({ message: 'Please sign in to inspect subtopics.', status: 401 });
-  }
-
-  try {
-    const nodes = await fetchTopicSubtopicsApi(token, topicId, maxDepth);
-    return { topicId, nodes };
-  } catch (err) {
-    if (err instanceof ApiError) {
-      return rejectWithValue({
-        message: err.message,
-        details: err.details,
-        status: err.status,
-      });
+>(
+  'topics/fetchSubtopics',
+  async ({ topicId, maxDepth = 3, search }, { getState, rejectWithValue }) => {
+    const token = getState().auth.accessToken;
+    if (!token) {
+      return rejectWithValue({ message: 'Please sign in to inspect subtopics.', status: 401 });
     }
-    return rejectWithValue({ message: 'Failed to load subtopics.' });
-  }
-});
+
+    try {
+      const nodes = await fetchTopicSubtopicsApi(token, topicId, maxDepth, search);
+      return { topicId, nodes };
+    } catch (err) {
+      if (err instanceof ApiError) {
+        return rejectWithValue({
+          message: err.message,
+          details: err.details,
+          status: err.status,
+        });
+      }
+      return rejectWithValue({ message: 'Failed to load subtopics.' });
+    }
+  },
+);
 
 export const createTopicThunk = createAsyncThunk<
   { topic: Topic; parentTopicId: string | null },
