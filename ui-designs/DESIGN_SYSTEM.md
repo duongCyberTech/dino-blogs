@@ -171,7 +171,7 @@ Reserved strictly for form validation and password strength indicators so they n
 | **Blogs Feed (Infinite Scroll)** | [`blogs.html`](./blogs.html) | Two-tab switcher (`My Blogs` \| `All`) with live counts, search/sort/topic filters, partial blog preview cards with bottom excerpt fade and asset thumbnails, and `IntersectionObserver`-driven infinite scrolling with skeleton loaders |
 | **Blog Detail & Owner Edit** | [`blog.html`](./blog.html) | Sticky nested Section Tree outline sidebar, full article rendering respecting `section.layout` presets, interactive Likes & Comments, and an **Owner View** bar allowing the author to toggle inline Edit Mode for title, summary, section text, and `section.layout` |
 | **Blog Creation Studio** | [`blog-create.html`](./blog-create.html) | 3-step guided flow: **01** Choose or Create Topic (`topics` / `topic_trees`) -> **02** Create Blog Metadata (`blogs`) -> **03** Build Sections & Subsections (`sections` / `section_trees`) with text, assets, visual `section.layout` picker, live JSON inspector, and live rendered preview |
-| **Topic List & Create Topic Modal** | [`topics.html`](./topics.html) | Summary KPI strip (Total / Root / Subtopics / My Topics), scope tabs (`All` \| `My Topics` \| `Root Only`), search, **Grid / Tree** layout switcher, primary **Create Topic** button, inline `+ Subtopic` triggers, and an accessible **Create Topic Modal** (`title`, optional `parent_topic_id` with live hierarchy path preview, `content`) |
+| **Topic List & Create Topic Modal** | [`topics.html`](./topics.html) | Summary KPI strip (Total / Root / Subtopics / My Topics), scope tabs (`All` \| `My Topics` \| `Root Only`), search, **Grid / Tree** layout switcher, primary **Create Topic** button, root-owner-gated `+ Subtopic` triggers, and an accessible **Create Topic Modal** (`title`, optional `parent_topic_id` filtered to root-owned trees with live hierarchy path preview, `content`) |
 
 ### 6.2 Admin Side
 
@@ -182,7 +182,21 @@ Reserved strictly for form validation and password strength indicators so they n
 
 ---
 
-## 7. Frontend Tech Stack & Implementation Mapping
+## 7. Ownership & Access Control UI Rules
+
+All user-facing pages in `ui-designs/` and `frontend/` must enforce the following ownership rules in the UI (in addition to backend authorization checks):
+
+1. **Resource Ownership Rule:**
+   - Only the **owner** of a resource (`resource.user_id === currentUser.id` or `blog.author_id === currentUser.id`) can **create child items**, **modify**, or **delete** that resource.
+   - Non-owners must receive a clean **read-only** view: mutation controls (`Edit`, `Delete`, `+ Subtopic`, `+ Subsection`, etc.) are hidden rather than exposed as failing actions.
+2. **Multi-Level / Hierarchical Entities Rule (Topics & Sections):**
+   - For tree-structured entities (`topics` / `topic_trees`, `sections` / `section_trees`), **only the root node owner** (`root.user_id === currentUser.id`) can **create**, **update**, or **delete** any node within that tree.
+   - **Topic List & Topic Detail:** `+ Subtopic`, `Edit`, and `Delete` actions are shown only when the signed-in user owns the **root topic** of that node's tree.
+   - **Create Topic Modal:** Any authenticated user can create a new **Root Topic** (`parent_topic_id = null`), while the **Parent Topic** selector only lists topics belonging to trees whose root is owned by the signed-in user.
+
+---
+
+## 8. Frontend Tech Stack & Implementation Mapping
 
 When translating these HTML/CSS/JS mocks into the production `frontend/` application, the target stack is:
 
@@ -190,18 +204,18 @@ When translating these HTML/CSS/JS mocks into the production `frontend/` applica
 - **Styling:** **Tailwind CSS** (utility-first styling backed by the Blue/Black/White design tokens)
 - **State Management:** **Redux** (Redux Toolkit slices for global client & auth state)
 
-### 7.1 Tailwind CSS Token Integration
+### 8.1 Tailwind CSS Token Integration
 - Map all custom color scales (`blue-50..950`, `black-pure / 950..300`, `white-pure / 50..300`) and semantic tokens (`bg-canvas`, `bg-surface`, `text-primary`, `accent-primary`, etc.) into Tailwind CSS (`@theme` in Tailwind v4 or `theme.extend.colors` in `tailwind.config.*`).
 - Configure `darkMode: ['selector', '[data-theme="dark"]']` (or `@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));`) to match the mock theme switcher.
 - Keep `Plus Jakarta Sans` (`font-sans`) and `JetBrains Mono` (`font-mono`) registered in Tailwind's font family scale.
 
-### 7.2 React Component Breakdown (Phase 1)
+### 8.2 React Component Breakdown (Phase 1)
 - **Shared UI Primitives:** `BrandLogo`, `Button`, `Badge`, `InputField`, `PasswordInput`, `ThemeToggle`, `Toast`
 - **Layout:** `Navbar`, `MobileDrawer`, `Footer`, `AuthSplitLayout`
 - **Landing Page:** `HeroSection`, `InteractiveTopicTreePreview`, `DiscoverFeed`, `TopicFilterPills`, `BlogCard`, `FeaturePillars`, `CtaBanner`
 - **Auth Pages:** `LoginPage` (`LoginForm`), `RegisterPage` (`RegisterForm`, `PasswordStrengthMeter`)
 
-### 7.3 Redux Store Structure
+### 8.3 Redux Store Structure
 - `authSlice`: `accessToken`, `user`, `isAuthenticated`, `status`, `error` — handles `login`, `register`, token refresh, and logout flows aligned with `LoginRequestDto` and `RegisterDto`.
 - `uiSlice`: `theme` (`'light' | 'dark'`), active toast notifications, mobile drawer state.
 - `blogsSlice` *(Phase 2)*: blog feed list, active topic filter, search query, bookmarks, and selected blog/sections.
@@ -209,7 +223,7 @@ When translating these HTML/CSS/JS mocks into the production `frontend/` applica
 
 ---
 
-## 8. Mock File Directory
+## 9. Mock File Directory
 
 ```text
 ui-designs/

@@ -128,6 +128,16 @@
     return getAncestors(topic).length;
   }
 
+  function getRootTopic(topic) {
+    const ancestors = getAncestors(topic);
+    return ancestors.length ? ancestors[0] : topic;
+  }
+
+  function isRootOwner(topic) {
+    const root = getRootTopic(topic);
+    return Boolean(root && root.author === CURRENT_USER);
+  }
+
   function getPathString(topic) {
     const ancestors = getAncestors(topic);
     if (!ancestors.length) return 'Root';
@@ -261,14 +271,18 @@
                   <span class="mono">${topic.blogCount} blogs</span>
                 </div>
                 <div class="topic-card-actions">
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-xs"
-                    data-add-subtopic="${topic.id}"
-                    title="Create a subtopic under ${escapeHtml(topic.title)}"
-                  >
-                    + Subtopic
-                  </button>
+                  ${
+                    isRootOwner(topic)
+                      ? `<button
+                          type="button"
+                          class="btn btn-outline btn-xs"
+                          data-add-subtopic="${topic.id}"
+                          title="Create a subtopic under ${escapeHtml(topic.title)}"
+                        >
+                          + Subtopic
+                        </button>`
+                      : ''
+                  }
                   <a href="./blogs.html" class="btn btn-ghost btn-xs">Blogs →</a>
                 </div>
               </div>
@@ -302,13 +316,17 @@
 
               <div class="tree-row-right">
                 <span class="mono" style="font-size:0.75rem;color:var(--text-muted);">@${escapeHtml(topic.author)}</span>
-                <button
-                  type="button"
-                  class="btn btn-outline btn-xs"
-                  data-add-subtopic="${topic.id}"
-                >
-                  + Subtopic
-                </button>
+                ${
+                  isRootOwner(topic)
+                    ? `<button
+                        type="button"
+                        class="btn btn-outline btn-xs"
+                        data-add-subtopic="${topic.id}"
+                      >
+                        + Subtopic
+                      </button>`
+                    : ''
+                }
                 <a href="./blogs.html" class="btn btn-ghost btn-xs">View →</a>
               </div>
             </div>
@@ -330,7 +348,8 @@
   const titleCountEl = document.getElementById('title-char-count');
 
   function populateParentDropdown(selectedId = '') {
-    const ordered = buildOrderedTreeList(topics);
+    const ownedTreeTopics = topics.filter((t) => isRootOwner(t));
+    const ordered = buildOrderedTreeList(ownedTreeTopics);
     parentSelect.innerHTML = '<option value="">None (Create as Root Topic)</option>';
     ordered.forEach((t) => {
       const depth = getDepth(t);
@@ -340,7 +359,8 @@
       opt.textContent = `${prefix}${t.title}`;
       parentSelect.appendChild(opt);
     });
-    parentSelect.value = selectedId || '';
+    const canSelectParent = selectedId && ownedTreeTopics.some((t) => t.id === selectedId);
+    parentSelect.value = canSelectParent ? selectedId : '';
     updateModalPathPreview();
   }
 
