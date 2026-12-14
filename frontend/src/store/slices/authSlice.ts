@@ -10,6 +10,28 @@ import {
 } from '../../api/auth.api';
 import { ApiError } from '../../api/client';
 
+const SESSION_HINT_KEY = 'dino_has_session';
+
+export function hasSessionHint(): boolean {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setSessionHint(active: boolean): void {
+  try {
+    if (active) {
+      localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage errors (e.g. private browsing restrictions)
+  }
+}
+
 export interface AuthState {
   accessToken: string | null;
   user: AuthUser | null;
@@ -31,6 +53,7 @@ const initialState: AuthState = {
 interface RejectPayload {
   message: string;
   details?: string[];
+  status?: number;
 }
 
 export const loginThunk = createAsyncThunk<
@@ -79,7 +102,7 @@ export const refreshSessionThunk = createAsyncThunk<
     return { accessToken, user: decodeJwtUser(accessToken) };
   } catch (err) {
     if (err instanceof ApiError) {
-      return rejectWithValue({ message: err.message });
+      return rejectWithValue({ message: err.message, status: err.status });
     }
     return rejectWithValue({ message: 'Session expired.' });
   }
@@ -97,6 +120,7 @@ const authSlice = createSlice({
       }
     },
     logoutLocal(state) {
+      setSessionHint(false);
       state.accessToken = null;
       state.user = null;
       state.isAuthenticated = false;
@@ -114,6 +138,7 @@ const authSlice = createSlice({
         state.fieldErrors = [];
       })
       .addCase(loginThunk.fulfilled, (state, action) => {
+        setSessionHint(true);
         state.status = 'succeeded';
         state.accessToken = action.payload.accessToken;
         state.user = action.payload.user;
@@ -133,6 +158,7 @@ const authSlice = createSlice({
         state.fieldErrors = [];
       })
       .addCase(registerThunk.fulfilled, (state, action) => {
+        setSessionHint(true);
         state.status = 'succeeded';
         state.accessToken = action.payload.accessToken;
         state.user = action.payload.user;
@@ -147,11 +173,15 @@ const authSlice = createSlice({
       })
       // Refresh
       .addCase(refreshSessionThunk.fulfilled, (state, action) => {
+        setSessionHint(true);
         state.accessToken = action.payload.accessToken;
         state.user = action.payload.user;
         state.isAuthenticated = true;
       })
-      .addCase(refreshSessionThunk.rejected, (state) => {
+      .addCase(refreshSessionThunk.rejected, (state, action) => {
+        if (action.payload?.status === 401 || action.payload?.status === 403) {
+          setSessionHint(false);
+        }
         state.accessToken = null;
         state.user = null;
         state.isAuthenticated = false;

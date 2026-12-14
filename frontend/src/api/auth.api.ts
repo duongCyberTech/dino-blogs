@@ -56,8 +56,15 @@ export function registerApi(payload: RegisterPayload): Promise<AuthTokenResponse
   });
 }
 
+let inFlightRefresh: Promise<AuthTokenResponse> | null = null;
+
 export function refreshApi(): Promise<AuthTokenResponse> {
-  return apiRequest<AuthTokenResponse>('/auth/refresh', {
-    method: 'POST',
-  });
+  if (!inFlightRefresh) {
+    inFlightRefresh = apiRequest<AuthTokenResponse>('/auth/refresh', {
+      method: 'POST',
+    }).finally(() => {
+      inFlightRefresh = null;
+    });
+  }
+  return inFlightRefresh;
 }

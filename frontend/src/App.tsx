@@ -8,7 +8,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { TopicDetailPage } from './pages/TopicDetailPage';
 import { TopicsPage } from './pages/TopicsPage';
 import { useAppDispatch, useAppSelector } from './store/hooks';
-import { logoutLocal, refreshSessionThunk } from './store/slices/authSlice';
+import { hasSessionHint, logoutLocal, refreshSessionThunk } from './store/slices/authSlice';
 import { showToast } from './store/slices/uiSlice';
 
 function HomePlaceholder() {
@@ -122,6 +122,8 @@ function HomePlaceholder() {
   );
 }
 
+let didBootstrapAuth = false;
+
 export function App() {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((state) => state.ui.theme);
@@ -131,7 +133,11 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
-    void dispatch(refreshSessionThunk());
+    if (didBootstrapAuth) return;
+    didBootstrapAuth = true;
+    if (hasSessionHint()) {
+      void dispatch(refreshSessionThunk());
+    }
   }, [dispatch]);
 
   return (
