@@ -10,6 +10,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { TopicsService } from './topics.service';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import {
@@ -20,6 +21,7 @@ import {
 } from './topics.dto';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import type { PaginationOptions } from '../../database/paginator';
+import { SearchOptionsSchema, type SearchOptions } from '../../database/search-query';
 import type { TopicParams } from './topics.types';
 
 @ApiTags('Topics')
@@ -45,12 +47,14 @@ export class TopicsController {
   @ApiOperation({ summary: 'List topics with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1, description: 'Page number (1-indexed)' })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10, description: 'Items per page' })
+  @ApiQuery({ name: 'search', required: false, type: String, description: 'Search term for topic title and content' })
   @ApiOkResponse({ type: PaginatedTopicsResponseDto, description: 'Paginated list of topics' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid bearer token' })
   getRootTopics(
-    @Query(new DefaultValuePipe({ limit: 10, page: 1 })) options: PaginationOptions
+    @Query(new DefaultValuePipe({ limit: 10, page: 1 })) options: PaginationOptions,
+    @Query(new ZodValidationPipe(SearchOptionsSchema)) query: SearchOptions
   ) {
-    return this.topicsService.getTopics(options);
+    return this.topicsService.getTopics(query, options);
   }
 
   @Get(':id')
@@ -63,13 +67,15 @@ export class TopicsController {
     example: 1,
     description: 'Maximum traversal depth from the topic node',
   })
+  @ApiQuery({ name: 'search', required: false, type: String, description: 'Search term for topic title and content' })
   @ApiOkResponse({ type: TopicNodeResponseDto, isArray: true, description: 'Descendant topic nodes' })
   @ApiBadRequestResponse({ description: 'Invalid topic UUID' })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid bearer token' })
   getTopicsFromNode(
     @Param('id', ParseUUIDPipe) id: string,
-    @Query() params: TopicParams
+    @Query() params: TopicParams,
+    @Query(new ZodValidationPipe(SearchOptionsSchema)) query: SearchOptions
   ) {
-    return this.topicsService.getTopicsFromNode({ ...params, from_node_id: id });
+    return this.topicsService.getTopicsFromNode({ ...params, from_node_id: id }, query);
   }
 }

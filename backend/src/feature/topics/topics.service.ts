@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { TopicRepository } from './repositories/topics.repository';
 import { CreateTopicInput, TopicParams } from './topics.types';
 import { TopicTreesRepository } from './repositories/topic_trees.repository';
@@ -6,6 +6,7 @@ import { KYSELY, type DbExecutor } from '../../database/database.module';
 import { Kysely } from 'kysely';
 import { DB } from '../../database/database.types';
 import { PaginationOptions } from '../../database/paginator';
+import { SearchOptions } from '../../database/search-query';
 
 @Injectable()
 export class TopicsService {
@@ -17,24 +18,47 @@ export class TopicsService {
 
   async createNewTopic(data: CreateTopicInput) {
     const { parent_topic_id, ...createData } = data;
-    const node = await this.db.transaction().execute(async(tx) => {
+
+    const node = await this.db.transaction().execute(async (tx) => {
+      if (parent_topic_id) {
+        const isOfUser: boolean = await this.topic_tree.isRootTopicOfAuthor(
+          parent_topic_id,
+          createData.user_id,
+          tx,
+        );
+
+        if (!isOfUser) {
+          throw new ForbiddenException('User is not allowed!');
+        }
+      }
+
       const currentNode = await this.topic.create(createData, tx);
-      await this.topic_tree.insertNode(parent_topic_id ?? currentNode.id, currentNode.id, tx);
+      await this.topic_tree.insertNode(currentNode.id, parent_topic_id ?? undefined, tx);
       return currentNode;
     });
 
     return node;
   }
 
-  async getTopics(options: PaginationOptions) {
-    return this.topic.fetchTopics(options);
+  async getTopics(
+    query: SearchOptions,
+    options: PaginationOptions,
+  ) {
+    return this.topic.fetchTopics(query, options);
   }
 
-  async getTopicsByAuthor(user_id: string, options: PaginationOptions) {
-    return await this.topic.fetchRootTopicsByAuthor(user_id, options);
+  async getTopicsByAuthor(
+    user_id: string,
+    query: SearchOptions,
+    options: PaginationOptions,
+  ) {
+    return await this.topic.fetchRootTopicsByAuthor(user_id, query, options);
   }
 
-  async getTopicsFromNode(params: TopicParams) {
-    return await this.topic.fetchTopicsFromNode(params);
+  async getTopicsFromNode(
+    params: TopicParams,
+    query: SearchOptions
+  ) {
+    return await this.topic.fetchTopicsFromNode(params, query);
   }
 }

@@ -1,7 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { type DbExecutor, KYSELY } from '../database/database.module';
 import { PaginatedResult, PaginationOptions } from './paginator';
-import { SelectQueryBuilder, sql } from 'kysely';
+import { SelectQueryBuilder, sql, SqlBool } from 'kysely';
+import { SearchQueryOptions } from './search-query';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -13,6 +14,30 @@ export abstract class BaseRepository {
 
   protected executor(trx?: DbExecutor): DbExecutor {
     return trx ?? this.db;
+  }
+
+  protected searchQuery<DB, TB extends keyof DB, O>(
+    qb: SelectQueryBuilder<DB, TB, O>,
+    options?: SearchQueryOptions<DB, TB>,
+  ): SelectQueryBuilder<DB, TB, O> {
+    if (!options) return qb;
+
+    const term = options.search?.trim();
+
+    if (!term || options.columns.length === 0) {
+      return qb;
+    }
+
+    const escaped = term.replace(/[%_\\]/g, '\\$&');
+    const pattern = `%${escaped}%`;
+
+    return qb.where((eb) =>
+      eb.or(
+        options.columns.map(
+          (col) => sql<SqlBool>`${sql.ref(col)} ilike ${pattern}`,
+        ),
+      ),
+    );
   }
 
   protected async paginate<DB, TB extends keyof DB, O>(
