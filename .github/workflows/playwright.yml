@@ -74,7 +74,9 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm ci
+        # Use npm install because npm omits wasm32 optional sub-deps (@emnapi/core, @emnapi/runtime)
+        # from package-lock.json across npm versions, causing `npm ci` EUSAGE failures.
+        run: npm install --no-audit --no-fund
 
       - name: Install Playwright Browsers
         working-directory: frontend
