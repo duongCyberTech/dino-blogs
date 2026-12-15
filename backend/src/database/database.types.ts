@@ -25,6 +25,8 @@ export type AuthOneTimeTokenType = "confirmation_token" | "email_change_token_cu
 
 export type BlogStatus = "draft" | "published";
 
+export type ContentTypes = "grid" | "media" | "plain" | "table";
+
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
@@ -439,6 +441,14 @@ export interface Blogs {
   updated_at: Generated<Timestamp | null>;
 }
 
+export interface Contents {
+  data: Generated<Json>;
+  id: string;
+  position: number;
+  section_id: string;
+  type: ContentTypes;
+}
+
 export interface ExtensionsPgStatStatements {
   calls: Int8 | null;
   dbid: number | null;
@@ -540,10 +550,8 @@ export interface RefreshTokens {
 
 export interface Sections {
   blog_id: string;
-  content: string;
   created_at: Generated<Timestamp>;
   id: string;
-  layouts: Generated<Json>;
   position: number;
   title: string;
   updated_at: Generated<Timestamp>;
@@ -759,6 +767,7 @@ export interface DB {
   "auth.webauthn_challenges": AuthWebauthnChallenges;
   "auth.webauthn_credentials": AuthWebauthnCredentials;
   blogs: Blogs;
+  contents: Contents;
   "extensions.pg_stat_statements": ExtensionsPgStatStatements;
   "extensions.pg_stat_statements_info": ExtensionsPgStatStatementsInfo;
   "realtime.messages": RealtimeMessages;
