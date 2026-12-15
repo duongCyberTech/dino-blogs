@@ -1,36 +1,25 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
-import { KYSELY, type DbExecutor } from "../../database/database.module";
+import { Injectable } from "@nestjs/common";
+import { type DbExecutor } from "../../database/database.module";
 import { NewBlog, Blog, UpdateBlog } from "./blogs.types";
 import { v7 as uuidv7 } from 'uuid';
 import { BaseRepository } from "../../database/base.repository";
 import { PaginatedResult, PaginationOptions } from "../../database/paginator";
-import { TopicTreesRepository } from "../topics/repositories/topic_trees.repository";
+import { StringReference } from "kysely";
+import { DB } from "../../database/database.types";
+import { SearchQueryOptions } from "../../database/search-query";
 
 @Injectable()
 export class BlogsRepository extends BaseRepository {
-
-  constructor(
-    @Inject(KYSELY) db: DbExecutor,
-    private readonly topicTreesRepository: TopicTreesRepository,
-  ) {
-    super(db);
-  }
+  private readonly SEARCH_FIELDS: readonly StringReference<DB, 'blogs'>[] = ['title', 'content'];
 
   async create(data: NewBlog, db?: DbExecutor): Promise<Blog | undefined> {
-    if (data.topic_id) {
-      const isTopicOwner = await this.topicTreesRepository.isRootTopicOfAuthor(data.topic_id, data.author_id);
-      if (!isTopicOwner) {
-        throw new BadRequestException("Topic does not belong to author");
-      }
-    }
-
     return await this.executor(db).insertInto('blogs')
       .values({ ...data, id: uuidv7() })
       .returningAll()
       .executeTakeFirst();
   }
 
-  fetchBlogs(options?: PaginationOptions, db?: DbExecutor): Promise<PaginatedResult<Blog>> {
+  fetchBlogs(search: string, options?: PaginationOptions, db?: DbExecutor): Promise<PaginatedResult<Blog>> {
     const qb = this.executor(db)
       .selectFrom('blogs')
       .selectAll()
@@ -38,7 +27,15 @@ export class BlogsRepository extends BaseRepository {
       .orderBy('created_at', 'desc')
       .orderBy('id', 'desc');
 
-    return this.paginate(qb, options);
+    const searchOptions: SearchQueryOptions<DB, "blogs"> = {
+      search,
+      columns: this.SEARCH_FIELDS
+    }
+
+    return this.paginate(
+      this.searchQuery(qb, searchOptions),
+      options
+    );
   }
 
   findById(id: string, db?: DbExecutor): Promise<Blog | undefined> {

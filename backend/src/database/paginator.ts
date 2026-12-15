@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-export const PaginationQuerySchema = z.object({
+export const PaginationOptionsSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).default(10),
-  total: z.coerce.number().int().min(0),
-  totalPages: z.coerce.number().int().min(0)
+  limit: z.coerce.number().int().min(1).default(10)
 });
 
 export interface PaginationOptions {

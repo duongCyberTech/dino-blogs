@@ -1,20 +1,29 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { BlogsRepository } from './blogs.repository';
 import { NewBlog } from './blogs.types';
 import { PaginationOptions } from '../../database/paginator';
+import { TopicTreesRepository } from '../topics/repositories/topic_trees.repository';
 
 @Injectable()
 export class BlogsService {
   constructor(
-    private readonly blogsRepo: BlogsRepository
+    private readonly blogsRepo: BlogsRepository,
+    private readonly topicTreesRepository: TopicTreesRepository,
   ) { }
 
   async createNewBlogs(data: NewBlog) {
+    if (data.topic_id) {
+      const isTopicOwner = await this.topicTreesRepository.isRootTopicOfAuthor(data.topic_id, data.author_id);
+      console.log(`Topic ${data.topic_id}, author: ${data.author_id}, isOwner: ${isTopicOwner}`)
+      if (!isTopicOwner) {
+        throw new BadRequestException("Topic does not belong to author");
+      }
+    }
     return this.blogsRepo.create(data);
   }
 
-  async fetchBlogs(options?: PaginationOptions) {
-    return this.blogsRepo.fetchBlogs(options);
+  async fetchBlogs(search: string, options?: PaginationOptions) {
+    return this.blogsRepo.fetchBlogs(search, options);
   }
 
   async findBlogById(id: string) {

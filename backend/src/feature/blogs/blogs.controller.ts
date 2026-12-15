@@ -1,10 +1,11 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { BlogsService } from './blogs.service';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { CreateBlogDto } from './blogs.dto';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
-import type { PaginationOptions } from '../../database/paginator';
+import { PaginationOptionsSchema, type PaginationOptions } from '../../database/paginator';
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 
 @ApiTags('Blogs')
 @Controller('blogs')
@@ -14,7 +15,7 @@ export class BlogsController {
   @Post()
   @UseGuards(JwtAuthGuard)
   createBlogs(
-    @CurrentUser() user_id: string,
+    @CurrentUser('sub') user_id: string,
     @Body() data: CreateBlogDto
   ) {
     return this.blogsService.createNewBlogs({
@@ -25,9 +26,10 @@ export class BlogsController {
 
   @Get()
   getBlogs(
-    @Query() options: PaginationOptions
+    @Query('search', new DefaultValuePipe("")) search: string,
+    @Query(new ZodValidationPipe(PaginationOptionsSchema)) options: PaginationOptions
   ) {
-    return this.blogsService.fetchBlogs(options);
+    return this.blogsService.fetchBlogs(search, options);
   }
 
   @Get(':id')
