@@ -29,7 +29,7 @@ import type { TopicParams } from './topics.types';
 @Controller('topics')
 @UseGuards(JwtAuthGuard)
 export class TopicsController {
-  constructor(private readonly topicsService: TopicsService) {}
+  constructor(private readonly topicsService: TopicsService) { }
 
   @Post()
   @ApiOperation({ summary: 'Create a new topic' })

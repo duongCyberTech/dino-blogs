@@ -11,5 +11,6 @@ import { TopicTreesRepository } from './repositories/topic_trees.repository';
     TopicRepository,
     TopicTreesRepository
   ],
+  exports: [TopicTreesRepository]
 })
-export class TopicsModule {}
+export class TopicsModule { }

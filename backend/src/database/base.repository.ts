@@ -9,8 +9,8 @@ const DEFAULT_LIMIT = 10;
 
 export abstract class BaseRepository {
   constructor(
-    @Inject(KYSELY) private readonly db: DbExecutor
-  ) {}
+    @Inject(KYSELY) protected readonly db: DbExecutor
+  ) { }
 
   protected executor(trx?: DbExecutor): DbExecutor {
     return trx ?? this.db;
@@ -79,7 +79,7 @@ export abstract class BaseRepository {
       .select(sql<number>`count(*)::int`.as('total'))
       .$castTo<{ total: number }>()
       .executeTakeFirst();
-      
+
     return result?.total ?? 0;
   }
 }
