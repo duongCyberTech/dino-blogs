@@ -23,6 +23,8 @@ export type AuthOauthResponseType = "code";
 
 export type AuthOneTimeTokenType = "confirmation_token" | "email_change_token_current" | "email_change_token_new" | "phone_change_token" | "reauthentication_token" | "recovery_token";
 
+export type BlogStatus = "draft" | "published";
+
 export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
@@ -431,6 +433,7 @@ export interface Blogs {
   content: string;
   created_at: Generated<Timestamp | null>;
   id: string;
+  status: Generated<BlogStatus>;
   title: string;
   topic_id: string | null;
   updated_at: Generated<Timestamp | null>;
