@@ -53,6 +53,17 @@ describe('Swagger documentation', () => {
     expect(document.paths['/topics/{id}']?.get).toBeDefined();
     expect(document.paths['/topics/{id}']?.get?.security).toEqual([{ bearer: [] }]);
 
+    expect(document.paths['/blogs']?.post).toBeDefined();
+    expect(document.paths['/blogs']?.post?.security).toEqual([{ bearer: [] }]);
+    expect(document.paths['/blogs']?.get).toBeDefined();
+    expect(document.paths['/blogs']?.get?.security).toBeUndefined();
+    const blogListParamNames = (document.paths['/blogs']?.get?.parameters ?? [])
+      .map((param) => ('name' in param ? param.name : undefined));
+    expect(blogListParamNames).toEqual(expect.arrayContaining(['search', 'page', 'limit']));
+    expect(new Set(blogListParamNames).size).toBe(blogListParamNames.length);
+    expect(document.paths['/blogs/{id}']?.get).toBeDefined();
+    expect(document.paths['/blogs/{id}']?.get?.security).toBeUndefined();
+
     const schemas = document.components?.schemas ?? {};
     expect(schemas).toHaveProperty('LoginRequestDto');
     expect(schemas).toHaveProperty('RegisterDto');
@@ -61,6 +72,9 @@ describe('Swagger documentation', () => {
     expect(schemas).toHaveProperty('TopicResponseDto');
     expect(schemas).toHaveProperty('PaginatedTopicsResponseDto');
     expect(schemas).toHaveProperty('TopicNodeResponseDto');
+    expect(schemas).toHaveProperty('CreateBlogDto');
+    expect(schemas).toHaveProperty('BlogResponseDto');
+    expect(schemas).toHaveProperty('PaginatedBlogsResponseDto');
 
     await app.close();
   });

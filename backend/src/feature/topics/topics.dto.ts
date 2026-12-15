@@ -1,5 +1,8 @@
 import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { PaginationMetaDto } from '../../database/paginator';
+
+export { PaginationMetaDto };
 
 export class CreateTopicDto {
   @ApiProperty({
@@ -66,26 +69,6 @@ export class TopicNodeResponseDto {
 
   @ApiPropertyOptional({ type: String, format: 'date-time', example: '2026-12-14T00:00:00.000Z' })
   updated_at?: Date;
-}
-
-export class PaginationMetaDto {
-  @ApiProperty({ example: 1 })
-  page!: number;
-
-  @ApiProperty({ example: 10 })
-  limit!: number;
-
-  @ApiProperty({ example: 42 })
-  total!: number;
-
-  @ApiProperty({ example: 5 })
-  totalPages!: number;
-
-  @ApiProperty({ example: true })
-  hasNextPage!: boolean;
-
-  @ApiProperty({ example: false })
-  hasPrevPage!: boolean;
 }
 
 export class PaginatedTopicsResponseDto {
