@@ -234,11 +234,10 @@ function CreateTopicModalContent({
                   if (titleError) setTitleError('');
                 }}
                 placeholder="e.g. Distributed Caching"
-                className={`h-11 w-full rounded-[10px] border bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:shadow-[var(--focus-ring)] ${
-                  titleError
-                    ? 'border-[var(--status-error)]'
-                    : 'border-[var(--border-default)] focus:border-[var(--accent-primary)]'
-                }`}
+                className={`h-11 w-full rounded-[10px] border bg-[var(--bg-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:shadow-[var(--focus-ring)] ${titleError
+                  ? 'border-[var(--status-error)]'
+                  : 'border-[var(--border-default)] focus:border-[var(--accent-primary)]'
+                  }`}
               />
               {titleError && <span className="text-xs text-[var(--status-error)]">{titleError}</span>}
             </div>
@@ -327,11 +326,10 @@ function CreateTopicModalContent({
                   if (contentError) setContentError('');
                 }}
                 placeholder="Describe what blogs and guides belong in this topic..."
-                className={`w-full resize-y rounded-[10px] border bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:shadow-[var(--focus-ring)] ${
-                  contentError
-                    ? 'border-[var(--status-error)]'
-                    : 'border-[var(--border-default)] focus:border-[var(--accent-primary)]'
-                }`}
+                className={`w-full resize-y rounded-[10px] border bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:outline-none focus:shadow-[var(--focus-ring)] ${contentError
+                  ? 'border-[var(--status-error)]'
+                  : 'border-[var(--border-default)] focus:border-[var(--accent-primary)]'
+                  }`}
               />
               {contentError && (
                 <span className="text-xs text-[var(--status-error)]">{contentError}</span>

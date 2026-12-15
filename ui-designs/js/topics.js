@@ -34,6 +34,17 @@
       updatedAt: '5 hours ago',
     },
     {
+      id: 't-jwt-rotation',
+      title: 'Refresh Token Rotation',
+      content:
+        'Detecting replay attacks with token families, HttpOnly cookie transport, and automatic family revocation.',
+      parent_topic_id: 't-auth',
+      author: 'minh.chen',
+      initials: 'MC',
+      blogCount: 3,
+      updatedAt: '2 hours ago',
+    },
+    {
       id: 't-pg',
       title: 'PostgreSQL & Migrations',
       content:
@@ -322,6 +333,7 @@
                         type="button"
                         class="btn btn-outline btn-xs"
                         data-add-subtopic="${topic.id}"
+                        title="Create a subtopic under ${escapeHtml(topic.title)}"
                       >
                         + Subtopic
                       </button>`
@@ -340,11 +352,14 @@
 
   // --- Modal Logic ---
   const modalBackdrop = document.getElementById('create-topic-modal');
+  const modalTitleEl = document.getElementById('create-topic-modal-title');
+  const submitBtn = document.getElementById('create-topic-submit-btn');
   const form = document.getElementById('create-topic-form');
   const titleInput = document.getElementById('topic-title');
   const parentSelect = document.getElementById('topic-parent');
   const contentInput = document.getElementById('topic-content');
   const pathPreviewEl = document.getElementById('modal-path-preview');
+  const depthBadgeEl = document.getElementById('modal-depth-badge');
   const titleCountEl = document.getElementById('title-char-count');
 
   function populateParentDropdown(selectedId = '') {
@@ -354,9 +369,10 @@
     ordered.forEach((t) => {
       const depth = getDepth(t);
       const prefix = depth > 0 ? `${'— '.repeat(depth)}` : '';
+      const depthSuffix = depth > 0 ? ` (Depth ${depth})` : '';
       const opt = document.createElement('option');
       opt.value = t.id;
-      opt.textContent = `${prefix}${t.title}`;
+      opt.textContent = `${prefix}${t.title}${depthSuffix}`;
       parentSelect.appendChild(opt);
     });
     const canSelectParent = selectedId && ownedTreeTopics.some((t) => t.id === selectedId);
@@ -366,18 +382,30 @@
 
   function updateModalPathPreview() {
     const parentId = parentSelect.value;
-    const rawTitle = titleInput.value.trim() || 'New Topic';
+    const isSubtopic = Boolean(parentId);
+    const rawTitle = titleInput.value.trim() || (isSubtopic ? 'New Subtopic' : 'New Topic');
+
+    if (modalTitleEl) {
+      modalTitleEl.textContent = isSubtopic ? 'Create Subtopic' : 'Create Topic';
+    }
+    if (submitBtn) {
+      submitBtn.textContent = isSubtopic ? 'Create Subtopic' : 'Create Topic';
+    }
+
     if (!parentId) {
       pathPreviewEl.innerHTML = `Root / <strong>${escapeHtml(rawTitle)}</strong>`;
+      if (depthBadgeEl) depthBadgeEl.textContent = 'Root';
       return;
     }
     const parent = getById(parentId);
     if (!parent) {
       pathPreviewEl.innerHTML = `Root / <strong>${escapeHtml(rawTitle)}</strong>`;
+      if (depthBadgeEl) depthBadgeEl.textContent = 'Root';
       return;
     }
     const chain = [...getAncestors(parent), parent].map((t) => escapeHtml(t.title)).join(' / ');
     pathPreviewEl.innerHTML = `${chain} / <strong>${escapeHtml(rawTitle)}</strong>`;
+    if (depthBadgeEl) depthBadgeEl.textContent = `Depth ${getDepth(parent) + 1}`;
   }
 
   function setModalFieldError(fieldId, msg) {
@@ -521,7 +549,10 @@
       updateStatsAndCounts();
       renderTopics();
       closeModal();
-      window.showDinoToast(`Topic "${title}" created`, 'success');
+      window.showDinoToast(
+        parentId ? `Subtopic "${title}" created` : `Topic "${title}" created`,
+        'success',
+      );
     });
   }
 

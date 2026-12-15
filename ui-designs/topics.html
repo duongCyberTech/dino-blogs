@@ -109,7 +109,7 @@
       <section class="topic-stats-row" aria-label="Topic statistics">
         <div class="topic-stat-card">
           <span class="topic-stat-label">Total Topics</span>
-          <span id="stat-total" class="topic-stat-value">8</span>
+          <span id="stat-total" class="topic-stat-value">9</span>
         </div>
         <div class="topic-stat-card">
           <span class="topic-stat-label">Root Topics</span>
@@ -117,11 +117,11 @@
         </div>
         <div class="topic-stat-card">
           <span class="topic-stat-label">Subtopics</span>
-          <span id="stat-subtopics" class="topic-stat-value topic-stat-value--blue">4</span>
+          <span id="stat-subtopics" class="topic-stat-value topic-stat-value--blue">5</span>
         </div>
         <div class="topic-stat-card">
           <span class="topic-stat-label">Created by Me</span>
-          <span id="stat-mine" class="topic-stat-value">3</span>
+          <span id="stat-mine" class="topic-stat-value">4</span>
         </div>
       </section>
 
@@ -131,11 +131,11 @@
           <div class="segmented-tabs" role="tablist" aria-label="Topic scope">
             <button type="button" class="segmented-tab active" data-scope-tab="all" role="tab" aria-selected="true">
               All
-              <span class="tab-count" id="count-all">8</span>
+              <span class="tab-count" id="count-all">9</span>
             </button>
             <button type="button" class="segmented-tab" data-scope-tab="mine" role="tab" aria-selected="false">
               My Topics
-              <span class="tab-count" id="count-mine">3</span>
+              <span class="tab-count" id="count-mine">4</span>
             </button>
             <button type="button" class="segmented-tab" data-scope-tab="roots" role="tab" aria-selected="false">
               Root Only
@@ -212,7 +212,7 @@
           </span>
           <div>
             <h2 id="create-topic-modal-title" class="modal-title">Create Topic</h2>
-            <p class="modal-subtitle">Add a root knowledge topic or nest it under an existing parent.</p>
+            <p class="modal-subtitle">Add a root knowledge topic or nest it under any owned topic or subtopic.</p>
           </div>
         </div>
 
@@ -253,12 +253,16 @@
             <select id="topic-parent" name="parent_topic_id" class="form-select">
               <option value="">None (Create as Root Topic)</option>
             </select>
+            <span class="field-hint">Choose any root topic or nested subtopic where you are the root owner.</span>
 
             <div class="path-preview-box" aria-live="polite">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-              <span id="modal-path-preview">Root / <strong>New Topic</strong></span>
+              <div class="path-preview-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+                <span id="modal-path-preview">Root / <strong>New Topic</strong></span>
+              </div>
+              <span id="modal-depth-badge" class="path-depth-badge">Root</span>
             </div>
           </div>
 
@@ -278,7 +282,7 @@
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
-          <button type="submit" class="btn btn-primary">Create Topic</button>
+          <button type="submit" id="create-topic-submit-btn" class="btn btn-primary">Create Topic</button>
         </div>
       </form>
     </div>

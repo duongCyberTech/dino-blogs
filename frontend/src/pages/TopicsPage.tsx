@@ -8,6 +8,7 @@ import { TopicTreeRow } from '../components/topics/TopicTreeRow';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import {
   fetchTopicsThunk,
+  fetchTopicSubtopicsThunk,
   setTopicScope,
   setTopicSearchQuery,
   setTopicViewMode,
@@ -519,6 +520,9 @@ export function TopicsPage() {
             }),
           );
           if (page !== 1) setPage(1);
+          if (modalParentId && subtopicsByTopicId[modalParentId]) {
+            void dispatch(fetchTopicSubtopicsThunk({ topicId: modalParentId, maxDepth: 3 }));
+          }
         }}
       />
     </AppLayout>

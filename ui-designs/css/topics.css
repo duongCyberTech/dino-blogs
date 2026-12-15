@@ -505,6 +505,7 @@
 .path-preview-box {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
@@ -513,6 +514,27 @@
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--text-secondary);
+}
+
+.path-preview-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path-depth-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
+  font-size: 0.68rem;
+  font-weight: 600;
 }
 
 .path-preview-box strong {

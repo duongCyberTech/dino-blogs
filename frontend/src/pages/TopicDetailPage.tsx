@@ -4,7 +4,11 @@ import { isTopicRootOwner } from '../api/topics.api';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CreateTopicModal } from '../components/topics/CreateTopicModal';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { fetchTopicsThunk, fetchTopicSubtopicsThunk } from '../store/slices/topicsSlice';
+import {
+  fetchTopicsThunk,
+  fetchTopicSubtopicsThunk,
+  type KnownTopicNode,
+} from '../store/slices/topicsSlice';
 
 const DEPTH_OPTIONS = [1, 2, 3, 5] as const;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -25,18 +29,56 @@ export function TopicDetailPage() {
   const dispatch = useAppDispatch();
 
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
-  const { items, status: listStatus, subtopicsByTopicId, subtopicsStatusByTopicId, subtopicsErrorByTopicId } =
-    useAppSelector((state) => state.topics);
+  const {
+    items,
+    status: listStatus,
+    knownNodesById,
+    subtopicsByTopicId,
+    subtopicsStatusByTopicId,
+    subtopicsErrorByTopicId,
+  } = useAppSelector((state) => state.topics);
 
   const [maxDepth, setMaxDepth] = useState<number>(3);
   const [subtopicSearch, setSubtopicSearch] = useState('');
   const [debouncedSubtopicSearch, setDebouncedSubtopicSearch] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalParent, setModalParent] = useState<{ id: string; title: string } | null>(null);
 
-  const topic = useMemo(() => items.find((item) => item.id === id) ?? null, [items, id]);
+  const rootTopic = useMemo(() => items.find((item) => item.id === id) ?? null, [items, id]);
+  const knownNode = id ? knownNodesById[id] ?? null : null;
+  const currentNode = rootTopic ?? knownNode;
+  const currentDepth = rootTopic ? 0 : knownNode?.depth ?? 0;
+  const currentRootTopicId = rootTopic ? rootTopic.id : knownNode?.rootTopicId ?? null;
+
   const subtopics = id ? subtopicsByTopicId[id] ?? [] : [];
   const subtopicsStatus = id ? subtopicsStatusByTopicId[id] ?? 'idle' : 'idle';
   const subtopicsError = id ? subtopicsErrorByTopicId[id] ?? null : null;
+
+  const breadcrumbAncestors = useMemo(() => {
+    if (!id || !knownNode || currentDepth === 0) return [];
+    const chain: Array<{ id: string; title: string } | { id: null; title: '…' }> = [];
+    const seen = new Set<string>([id]);
+    let cursor: KnownTopicNode | undefined = knownNode;
+
+    while (cursor?.parentTopicId && !seen.has(cursor.parentTopicId)) {
+      seen.add(cursor.parentTopicId);
+      const parentNode: KnownTopicNode | undefined = knownNodesById[cursor.parentTopicId];
+      if (!parentNode) break;
+      chain.unshift({ id: parentNode.id, title: parentNode.title });
+      cursor = parentNode;
+    }
+
+    if (cursor && cursor.depth > 0 && cursor.rootTopicId && !seen.has(cursor.rootTopicId)) {
+      const rootNode = knownNodesById[cursor.rootTopicId];
+      if (rootNode) {
+        if (cursor.depth > 1) {
+          chain.unshift({ id: null, title: '…' });
+        }
+        chain.unshift({ id: rootNode.id, title: rootNode.title });
+      }
+    }
+
+    return chain;
+  }, [id, knownNode, currentDepth, knownNodesById]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -57,9 +99,25 @@ export function TopicDetailPage() {
   }, [dispatch, isAuthenticated, id, maxDepth, debouncedSubtopicSearch]);
 
   useEffect(() => {
-    if (!isAuthenticated || topic || listStatus !== 'idle') return;
+    if (!isAuthenticated || currentNode || listStatus !== 'idle') return;
     void dispatch(fetchTopicsThunk({ page: 1, limit: 50 }));
-  }, [dispatch, isAuthenticated, topic, listStatus]);
+  }, [dispatch, isAuthenticated, currentNode, listStatus]);
+
+  // Cold-load fallback: if navigating directly to a subtopic URL, resolve its metadata & root owner from loaded roots
+  useEffect(() => {
+    if (!isAuthenticated || !id || currentNode || listStatus !== 'succeeded') return;
+    const rootsToInspect = [...items].sort((a, b) => {
+      const aOwned = isTopicRootOwner(a, user?.id) ? 0 : 1;
+      const bOwned = isTopicRootOwner(b, user?.id) ? 0 : 1;
+      return aOwned - bOwned;
+    });
+    for (const root of rootsToInspect) {
+      const rootSubStatus = subtopicsStatusByTopicId[root.id] ?? 'idle';
+      if (rootSubStatus === 'idle') {
+        void dispatch(fetchTopicSubtopicsThunk({ topicId: root.id, maxDepth: 5 }));
+      }
+    }
+  }, [dispatch, isAuthenticated, id, currentNode, listStatus, items, user?.id, subtopicsStatusByTopicId]);
 
   if (!isAuthenticated) {
     return (
@@ -98,21 +156,42 @@ export function TopicDetailPage() {
     );
   }
 
-  const canManage = isTopicRootOwner(topic, user?.id);
+  const canManage = rootTopic
+    ? isTopicRootOwner(rootTopic, user?.id)
+    : Boolean(knownNode && user?.id && knownNode.rootOwnerId === user.id);
+
+  function openAddSubtopicModal(target: { id: string; title: string }) {
+    setModalParent(target);
+  }
 
   return (
     <AppLayout>
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 font-mono text-xs">
+      <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 font-mono text-xs">
         <Link
           to="/topics"
           className="font-semibold text-[var(--accent-text)] transition-colors hover:underline"
         >
           Topics
         </Link>
+        {breadcrumbAncestors.map((crumb, idx) => (
+          <span key={crumb.id ?? `ellipsis-${idx}`} className="inline-flex items-center gap-2">
+            <span className="text-[var(--text-muted)]">/</span>
+            {crumb.id ? (
+              <Link
+                to={`/topics/${crumb.id}`}
+                className="font-semibold text-[var(--accent-text)] transition-colors hover:underline"
+              >
+                {crumb.title}
+              </Link>
+            ) : (
+              <span className="text-[var(--text-muted)]">{crumb.title}</span>
+            )}
+          </span>
+        ))}
         <span className="text-[var(--text-muted)]">/</span>
         <span className="truncate text-[var(--text-secondary)]">
-          {topic ? topic.title : id}
+          {currentNode ? currentNode.title : id}
         </span>
       </nav>
 
@@ -122,14 +201,14 @@ export function TopicDetailPage() {
           <div className="min-w-0 flex-1">
             <div className="mb-2.5 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[var(--text-primary)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--bg-canvas)]">
-                Topic Node
+                {currentDepth > 0 ? `Subtopic · Depth ${currentDepth}` : 'Root Topic'}
               </span>
               {canManage && (
                 <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-text)]">
                   Root Owner
                 </span>
               )}
-              {topic && !canManage && (
+              {currentNode && !canManage && (
                 <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-muted)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-muted)]">
                   Read-only
                 </span>
@@ -138,12 +217,12 @@ export function TopicDetailPage() {
             </div>
 
             <h1 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)] sm:text-3xl">
-              {topic ? topic.title : `Topic ${id.slice(0, 8)}`}
+              {currentNode ? currentNode.title : `Topic ${id.slice(0, 8)}`}
             </h1>
 
-            {topic ? (
+            {currentNode ? (
               <p className="mt-2 max-w-[760px] text-sm leading-relaxed text-[var(--text-secondary)]">
-                {topic.content}
+                {currentNode.content}
               </p>
             ) : (
               <p className="mt-2 max-w-[760px] rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs text-[var(--accent-text)]">
@@ -153,11 +232,11 @@ export function TopicDetailPage() {
               </p>
             )}
 
-            {topic && (
+            {currentNode && (currentNode.created_at || currentNode.updated_at) && (
               <div className="mt-4 flex flex-wrap items-center gap-4 font-mono text-xs text-[var(--text-muted)]">
-                <span>Created {formatDate(topic.created_at)}</span>
-                <span>•</span>
-                <span>Updated {formatDate(topic.updated_at)}</span>
+                {currentNode.created_at && <span>Created {formatDate(currentNode.created_at)}</span>}
+                {currentNode.created_at && currentNode.updated_at && <span>•</span>}
+                {currentNode.updated_at && <span>Updated {formatDate(currentNode.updated_at)}</span>}
               </div>
             )}
           </div>
@@ -172,7 +251,12 @@ export function TopicDetailPage() {
             {canManage && (
               <button
                 type="button"
-                onClick={() => setModalOpen(true)}
+                onClick={() =>
+                  openAddSubtopicModal({
+                    id,
+                    title: currentNode ? currentNode.title : `Topic ${id.slice(0, 8)}`,
+                  })
+                }
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-[var(--accent-hover)] hover:shadow-[var(--shadow-blue)]"
               >
                 <svg
@@ -318,7 +402,12 @@ export function TopicDetailPage() {
               canManage && (
                 <button
                   type="button"
-                  onClick={() => setModalOpen(true)}
+                  onClick={() =>
+                    openAddSubtopicModal({
+                      id,
+                      title: currentNode ? currentNode.title : `Topic ${id.slice(0, 8)}`,
+                    })
+                  }
                   className="cursor-pointer rounded-[10px] bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
                 >
                   + Add Subtopic
@@ -354,11 +443,26 @@ export function TopicDetailPage() {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-3 pl-6 sm:pl-0">
+                <div className="flex shrink-0 items-center gap-2 pl-6 sm:pl-0">
                   {node.updated_at && (
-                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="mr-1 font-mono text-[11px] text-[var(--text-muted)]">
                       {formatDate(node.updated_at)}
                     </span>
+                  )}
+                  {canManage && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openAddSubtopicModal({
+                          id: node.id,
+                          title: node.title,
+                        })
+                      }
+                      title={`Create a subtopic under ${node.title}`}
+                      className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)]"
+                    >
+                      + Subtopic
+                    </button>
                   )}
                   <Link
                     to={`/topics/${node.id}`}
@@ -391,14 +495,12 @@ export function TopicDetailPage() {
 
       {canManage && (
         <CreateTopicModal
-          isOpen={modalOpen}
-          onClose={() => setModalOpen(false)}
+          isOpen={Boolean(modalParent)}
+          onClose={() => setModalParent(null)}
           topics={items}
-          lockedParent={{
-            id,
-            title: topic ? topic.title : `Topic ${id.slice(0, 8)}`,
-          }}
+          lockedParent={modalParent}
           onCreated={() => {
+            const targetParentId = modalParent?.id ?? null;
             void dispatch(
               fetchTopicSubtopicsThunk({
                 topicId: id,
@@ -406,6 +508,18 @@ export function TopicDetailPage() {
                 search: debouncedSubtopicSearch || undefined,
               }),
             );
+            if (targetParentId && targetParentId !== id && subtopicsByTopicId[targetParentId]) {
+              void dispatch(fetchTopicSubtopicsThunk({ topicId: targetParentId, maxDepth: 3 }));
+            }
+            if (
+              currentRootTopicId &&
+              currentRootTopicId !== id &&
+              subtopicsByTopicId[currentRootTopicId]
+            ) {
+              void dispatch(
+                fetchTopicSubtopicsThunk({ topicId: currentRootTopicId, maxDepth: 3 }),
+              );
+            }
           }}
         />
       )}
