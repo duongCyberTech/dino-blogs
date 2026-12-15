@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { logoutLocal } from '../../store/slices/authSlice';
+import { resetBlogsState } from '../../store/slices/blogsSlice';
 import { resetTopicsState } from '../../store/slices/topicsSlice';
 import { showToast } from '../../store/slices/uiSlice';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -31,6 +32,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   function handleLogout() {
     dispatch(logoutLocal());
+    dispatch(resetBlogsState());
     dispatch(resetTopicsState());
     dispatch(showToast({ message: 'Signed out locally.', type: 'info' }));
     setMobileMenuOpen(false);
@@ -53,6 +55,9 @@ export function AppLayout({ children }: AppLayoutProps) {
             <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
               <NavLink to="/" end className={navLinkClass}>
                 Home
+              </NavLink>
+              <NavLink to="/blogs" className={navLinkClass}>
+                Blogs
               </NavLink>
               <NavLink to="/topics" className={navLinkClass}>
                 Topics
@@ -139,6 +144,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                 className={navLinkClass}
               >
                 Home
+              </NavLink>
+              <NavLink
+                to="/blogs"
+                onClick={() => setMobileMenuOpen(false)}
+                className={navLinkClass}
+              >
+                Blogs
               </NavLink>
               <NavLink
                 to="/topics"
