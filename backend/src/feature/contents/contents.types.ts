@@ -1,0 +1,34 @@
+import { Selectable, Updateable } from "kysely";
+import { Contents } from "../../database/database.types";
+
+export type NewContent = Omit<Contents, 'id'>
+export type Content = Selectable<Contents>
+export type ContentType = Content['type']
+export type UpdateContent = Updateable<Content>
+
+export type PlainContent = {
+  content: string;
+}
+
+export enum MediaType {
+  VIDEO = 'video',
+  IMAGE = 'image',
+}
+
+export type MediaContent = {
+  url: string;
+  type: MediaType;
+  caption: string;
+}
+
+export type GridContent = {
+  grids: number[][];
+  data: (PlainContent | MediaContent)[]
+}
+
+export type TableContent = {
+  headers: string[];
+  rows: string[][];
+}
+
+export type ContentData = PlainContent | MediaContent | GridContent | TableContent;

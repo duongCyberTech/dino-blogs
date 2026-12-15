@@ -11,6 +11,7 @@ import { PassportModule } from '@nestjs/passport';
 import { BlogsModule } from './feature/blogs/blogs.module';
 import { SectionsModule } from './feature/sections/sections.module';
 import { TopicsModule } from './feature/topics/topics.module';
+import { ContentsModule } from './feature/contents/contents.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -32,7 +33,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PassportModule,
     BlogsModule,
     SectionsModule,
-    TopicsModule
+    TopicsModule,
+    ContentsModule
   ],
   controllers: [AppController],
   providers: [AppService],
