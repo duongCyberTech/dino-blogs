@@ -1,5 +1,4 @@
 {
   "dialect": "postgres",
-  "envFile": ".env",
   "outFile": "./src/database/database.types.ts"
 }
