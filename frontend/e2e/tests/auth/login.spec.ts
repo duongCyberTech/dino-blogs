@@ -41,6 +41,6 @@ test.describe('Login', () => {
 
     await expect(page).toHaveURL('/topics');
     await expect(loginPage.toast).toContainText(`Signed in as ${user.email}`);
-    await expect(page.getByRole('heading', { name: 'Topics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Topics', exact: true })).toBeVisible();
   });
 });

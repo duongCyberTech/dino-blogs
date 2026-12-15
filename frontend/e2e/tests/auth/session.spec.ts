@@ -21,7 +21,7 @@ test.describe('Session & Refresh', () => {
     await page.reload();
     await refreshResponse;
 
-    await expect(page.getByRole('heading', { name: 'Topics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Topics', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   });
 
