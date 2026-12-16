@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { type DbExecutor } from '../database.module';
+import { type DbExecutor } from '../database.const';
 import { NewTopic, Topic, TopicNode, TopicParams } from '../../feature/topics/topics.types';
 import { v7 as uuidv7 } from 'uuid';
-import { BaseRepository } from '../../../database/base.repository';
-import { PaginatedResult, PaginationOptions } from '../paginator';
-import { SearchOptions, SearchQueryOptions } from '../search-query';
+import { BaseRepository } from './base.repository';
+import { PaginatedResult, PaginationOptions } from '../types/paginator';
+import { SearchOptions, SearchQueryOptions } from '../types/search-query';
 import { DB } from '../database.types';
 import { StringReference } from 'kysely';
 

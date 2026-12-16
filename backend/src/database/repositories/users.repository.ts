@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { type DbExecutor } from '../database.module';
 import { BaseRepository } from './base.repository';
 import { SAFE_USER_COLUMNS, SafeUser, NewUser, UserRecord } from '../../feature/users/users.types';
 import { v7 as uuidv7 } from 'uuid';
+import { type DbExecutor } from '../database.const';
 
 @Injectable()
 export class UsersRepository extends BaseRepository {

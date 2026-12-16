@@ -20,8 +20,8 @@ import {
   TopicResponseDto,
 } from './topics.dto';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
-import type { PaginationOptions } from '../../database/paginator';
-import { SearchOptionsSchema, type SearchOptions } from '../../database/search-query';
+import type { PaginationOptions } from '../../database/types/paginator';
+import { SearchOptionsSchema, type SearchOptions } from '../../database/types/search-query';
 import type { TopicParams } from './topics.types';
 
 @ApiTags('Topics')

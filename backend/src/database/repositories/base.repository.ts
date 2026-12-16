@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
-import { type DbExecutor, KYSELY } from '../database/database.module';
-import { PaginatedResult, PaginationOptions } from './paginator';
+import { type DbExecutor, KYSELY } from '../database.const';
+import { PaginatedResult, PaginationOptions } from '../types/paginator';
 import { SelectQueryBuilder, sql, SqlBool } from 'kysely';
-import { SearchQueryOptions } from './search-query';
+import { SearchQueryOptions } from '../types/search-query';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;

@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { UsersRepository } from './users.repository';
+import { UsersRepository } from '../../database/repositories/users.repository';
 import { CreateUserInput } from './users.types';
 
 @Injectable()

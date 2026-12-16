@@ -1,7 +1,7 @@
 import { IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import type { BlogStatus } from "../../database/database.types";
-import { PaginationMetaDto } from "../../database/paginator";
+import { PaginationMetaDto } from "../../database/types/paginator";
 
 export class CreateBlogDto {
   @ApiProperty({

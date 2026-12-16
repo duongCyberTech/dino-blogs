@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { BaseRepository } from "./base.repository";
-import { DbExecutor } from "../database.module";
+import { DbExecutor } from "../database.const";
 import { sql } from "kysely";
 import { TopicNode } from "../../feature/topics/topics.types";
 

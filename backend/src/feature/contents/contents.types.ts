@@ -18,17 +18,21 @@ export enum MediaType {
 export type MediaContent = {
   url: string;
   type: MediaType;
-  caption: string;
+  caption?: string;
 }
 
 export type GridContent = {
   grids: number[][];
-  data: (PlainContent | MediaContent)[]
+  data: {
+    index: number,
+    content: PlainContent | MediaContent
+  }[]
 }
 
 export type TableContent = {
   headers: string[];
   rows: string[][];
+  caption?: string;
 }
 
 export type ContentData = PlainContent | MediaContent | GridContent | TableContent;

@@ -6,4 +6,4 @@ import { SectionsController } from './sections.controller';
   controllers: [SectionsController],
   providers: [SectionsService],
 })
-export class SectionsModule {}
+export class SectionsModule { }

@@ -1,12 +1,12 @@
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
-import { TopicRepository } from './repositories/topics.repository';
+import { TopicRepository } from '../../database/repositories/topics.repository';
 import { CreateTopicInput, TopicParams } from './topics.types';
-import { TopicTreesRepository } from './repositories/topic_trees.repository';
-import { KYSELY, type DbExecutor } from '../../database/database.module';
+import { TopicTreesRepository } from '../../database/repositories/topic_trees.repository';
+import { KYSELY } from '../../database/database.const';
 import { Kysely } from 'kysely';
 import { DB } from '../../database/database.types';
-import { PaginationOptions } from '../../database/paginator';
-import { SearchOptions } from '../../database/search-query';
+import { PaginationOptions } from '../../database/types/paginator';
+import { SearchOptions } from '../../database/types/search-query';
 
 @Injectable()
 export class TopicsService {
@@ -14,7 +14,7 @@ export class TopicsService {
     private readonly topic: TopicRepository,
     private readonly topic_tree: TopicTreesRepository,
     @Inject(KYSELY) private readonly db: Kysely<DB>,
-  ) {}
+  ) { }
 
   async createNewTopic(data: CreateTopicInput) {
     const { parent_topic_id, ...createData } = data;

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { RefreshTokens } from '../database/database.types';
+import { RefreshTokens } from '../database.types';
 import { Insertable } from 'kysely';
-import { type DbExecutor } from '../database/database.module';
-import { BaseRepository } from '../database/base.repository';
+import { type DbExecutor } from '../database.const';
+import { BaseRepository } from './base.repository';
 import { v7 as uuidv7 } from 'uuid';
 
 @Injectable()

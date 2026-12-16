@@ -8,12 +8,12 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { v7 as uuidv7 } from 'uuid';
-import { KYSELY } from '../database/database.module';
+import { KYSELY } from '../database/database.const';
 import { Kysely, Transaction, Insertable } from 'kysely';
 import type { DB, UserRole, Users, RefreshTokens } from '../database/database.types';
 import { hashToken, verifyToken } from './utils/token-hash.util';
 import { LoginPayload, RefreshTokenPayload, TokenPair, TokenPayload } from './auth.types';
-import { RefreshTokensRepository } from './refresh_tokens.repository';
+import { RefreshTokensRepository } from '../database/repositories/refresh_tokens.repository';
 import { UsersService } from '../feature/users/users.service';
 import { PasswordHashUtil } from './utils/password-hash.util';
 import { CreateUserInput } from '../feature/users/users.types';

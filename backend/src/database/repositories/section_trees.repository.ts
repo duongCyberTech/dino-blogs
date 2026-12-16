@@ -1,6 +1,6 @@
 import { sql } from "kysely";
 import { BaseRepository } from "./base.repository";
-import { DbExecutor } from "../database.module";
+import { DbExecutor } from "../database.const";
 
 export class SectionTreesRepository extends BaseRepository {
   async createSectionTree(node_id: string, parent_node_id?: string, db?: DbExecutor): Promise<void> {

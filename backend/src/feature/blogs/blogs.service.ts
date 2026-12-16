@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { BlogsRepository } from './blogs.repository';
+import { BlogsRepository } from '../../database/repositories/blogs.repository';
 import { NewBlog } from './blogs.types';
-import { PaginationOptions } from '../../database/paginator';
-import { TopicTreesRepository } from '../topics/repositories/topic_trees.repository';
+import { PaginationOptions } from '../../database/types/paginator';
+import { TopicTreesRepository } from '../../database/repositories/topic_trees.repository';
 
 @Injectable()
 export class BlogsService {

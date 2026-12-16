@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaginationMetaDto } from '../../database/paginator';
+import { PaginationMetaDto } from '../../database/types/paginator';
 
 export { PaginationMetaDto };
 
