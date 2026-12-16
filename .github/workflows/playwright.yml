@@ -78,12 +78,13 @@ jobs:
         # from package-lock.json across npm versions, causing `npm ci` EUSAGE failures.
         run: npm install --no-audit --no-fund
 
+      - name: Install root Playwright dependencies
+        run: npm install --no-audit --no-fund
+
       - name: Install Playwright Browsers
-        working-directory: frontend
         run: npx playwright install --with-deps
 
       - name: Run Playwright tests
-        working-directory: frontend
         env:
           VITE_API_URL: http://localhost:4000
         run: npx playwright test
@@ -92,5 +93,5 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: frontend/playwright-report/
+          path: playwright-report/
           retention-days: 30
