@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { BaseRepository } from "../../../database/base.repository";
-import { DbExecutor } from "../../../database/database.module";
+import { BaseRepository } from "./base.repository";
+import { DbExecutor } from "../database.module";
 import { sql } from "kysely";
-import { TopicNode } from "../topics.types";
+import { TopicNode } from "../../feature/topics/topics.types";
 
 @Injectable()
 export class TopicTreesRepository extends BaseRepository {
@@ -14,10 +14,10 @@ export class TopicTreesRepository extends BaseRepository {
     const trx = this.executor(db);
 
     await trx.insertInto('topic_trees')
-      .values({ 
+      .values({
         topic_id: nodeId,
         subtopic_id: nodeId,
-        depth: 0  
+        depth: 0
       })
       .returningAll()
       .execute();
@@ -25,9 +25,9 @@ export class TopicTreesRepository extends BaseRepository {
     if (parentId) {
       await trx.insertInto('topic_trees')
         .columns(['topic_id', 'subtopic_id', 'depth'])
-        .expression((eb) => 
+        .expression((eb: any) =>
           eb.selectFrom('topic_trees')
-            .select((eb) => [
+            .select((eb: any) => [
               'topic_id',
               eb.val(nodeId).as('subtopic_id'),
               sql<number>`depth + 1`.as('depth'),
@@ -62,7 +62,7 @@ export class TopicTreesRepository extends BaseRepository {
   async isRootTopicOfAuthor(
     node_id: string,
     user_id: string,
-    db?:DbExecutor
+    db?: DbExecutor
   ): Promise<boolean> {
     const row = await this.executor(db)
       .selectFrom('topic_trees')

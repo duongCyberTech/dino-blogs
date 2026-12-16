@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { type DbExecutor } from "../../database/database.module";
-import { NewBlog, Blog, UpdateBlog } from "./blogs.types";
+import { type DbExecutor } from "../database.module";
+import { NewBlog, Blog, UpdateBlog } from "../../feature/blogs/blogs.types";
 import { v7 as uuidv7 } from 'uuid';
 import { BaseRepository } from "../../database/base.repository";
-import { PaginatedResult, PaginationOptions } from "../../database/paginator";
+import { PaginatedResult, PaginationOptions } from "../paginator";
 import { StringReference } from "kysely";
-import { DB } from "../../database/database.types";
-import { SearchQueryOptions } from "../../database/search-query";
+import { DB } from "../database.types";
+import { SearchQueryOptions } from "../search-query";
 
 @Injectable()
 export class BlogsRepository extends BaseRepository {

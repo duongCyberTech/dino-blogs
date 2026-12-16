@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { type DbExecutor } from '../../../database/database.module';
-import { NewTopic, Topic, TopicNode, TopicParams } from '../topics.types';
+import { type DbExecutor } from '../database.module';
+import { NewTopic, Topic, TopicNode, TopicParams } from '../../feature/topics/topics.types';
 import { v7 as uuidv7 } from 'uuid';
 import { BaseRepository } from '../../../database/base.repository';
-import { PaginatedResult, PaginationOptions } from '../../../database/paginator';
-import { SearchOptions, SearchQueryOptions } from '../../../database/search-query';
-import { DB } from '../../../database/database.types';
+import { PaginatedResult, PaginationOptions } from '../paginator';
+import { SearchOptions, SearchQueryOptions } from '../search-query';
+import { DB } from '../database.types';
 import { StringReference } from 'kysely';
 
 @Injectable()

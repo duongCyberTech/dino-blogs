@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { BaseRepository } from "../../database/base.repository";
-import { Content, NewContent } from "./contents.types";
-import { DbExecutor } from "../../database/database.module";
+import { BaseRepository } from "./base.repository";
+import { Content, NewContent } from "../../feature/contents/contents.types";
+import { DbExecutor } from "../database.module";
 import { v7 as uuidv7 } from "uuid";
 
 @Injectable()
