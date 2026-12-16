@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Blog — Dino Blogs</title>
+  <title>Create Blog &amp; Sections — Dino Blogs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -83,9 +83,9 @@
       <!-- Page Header -->
       <div class="page-header">
         <div>
-          <div class="page-eyebrow">Blog Creation Flow</div>
+          <div class="page-eyebrow">Blog &amp; Section Studio</div>
           <h1 class="page-title">Create a Structured Blog</h1>
-          <p class="page-subtitle">Follow the three-stage workflow: pick or create a Topic, define the Blog, then compose Sections &amp; Subsections with custom <code class="mono">section.layout</code> presets.</p>
+          <p class="page-subtitle">Pick or create a Topic, define the Blog, then compose Sections &amp; Subsections with typed content blocks (<code class="mono">plain</code>, <code class="mono">media</code>, <code class="mono">grid</code>, <code class="mono">table</code>).</p>
         </div>
         <span class="badge badge-blue mono" id="selected-topic-pill">Topic: Engineering / Databases</span>
       </div>
@@ -104,15 +104,15 @@
           <span class="step-num">02</span>
           <div>
             <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Create Blog Details</div>
-            <div style="font-size:0.78rem;color:var(--text-muted);">Title, lead summary &amp; visibility</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">Title, lead summary &amp; status</div>
           </div>
         </button>
 
         <button type="button" class="step-pill" data-step="3">
           <span class="step-num">03</span>
           <div>
-            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Sections &amp; Layouts</div>
-            <div style="font-size:0.78rem;color:var(--text-muted);">Text, assets &amp; section.layout</div>
+            <div style="font-size:0.9rem;font-weight:700;color:var(--text-primary);">Sections &amp; Typed Contents</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">plain · media · grid · table</div>
           </div>
         </button>
       </nav>
@@ -122,25 +122,21 @@
            =============================================================== -->
       <section id="step-panel-1" class="step-panel">
         <div class="analytics-grid" style="grid-template-columns:1.15fr 1fr;">
-          <!-- Existing Topic Tree Picker -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Choose an Existing Topic</h2>
-                <p class="card-desc">Select where this blog belongs inside the platform Topic Tree.</p>
+                <h2 class="card-title">Choose an Existing Topic or Subtopic</h2>
+                <p class="card-desc">Expand any branch in the Topic Tree to select a root topic or a specific subtopic.</p>
               </div>
             </div>
 
             <div class="form-group" style="margin-bottom:14px;">
-              <input type="search" id="topic-search-input" class="form-input" placeholder="Filter topics (e.g. Databases, Frontend)..." />
+              <input type="search" id="topic-search-input" class="form-input" placeholder="Filter topics or subtopics (e.g. Postgres, JWT, State)..." />
             </div>
 
-            <div id="topic-tree-list" style="display:flex;flex-direction:column;gap:6px;">
-              <!-- Populated by js/blog-create.js -->
-            </div>
+            <div id="topic-tree-list" class="topic-picker-tree"></div>
           </div>
 
-          <!-- Create New Topic Form -->
           <div class="card">
             <div class="card-header">
               <div>
@@ -154,11 +150,6 @@
                 <label class="form-label" for="new-topic-parent">Parent Topic (Optional)</label>
                 <select id="new-topic-parent" class="form-select">
                   <option value="">None — Create as Root Topic</option>
-                  <option value="Engineering">Engineering</option>
-                  <option value="Engineering / Databases">Engineering / Databases</option>
-                  <option value="Architecture">Architecture</option>
-                  <option value="Frontend">Frontend</option>
-                  <option value="Security">Security</option>
                 </select>
               </div>
 
@@ -190,7 +181,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Blog Metadata</h2>
-              <p class="card-desc">Define the core blog record (<code class="mono">blogs.title</code> and <code class="mono">blogs.content</code>) before structuring its sections.</p>
+              <p class="card-desc">Define the core blog record (<code class="mono">blogs.title</code>, <code class="mono">blogs.content</code>, <code class="mono">blogs.status</code>) before composing sections.</p>
             </div>
           </div>
 
@@ -201,7 +192,7 @@
                 type="text"
                 id="blog-title-input"
                 class="form-input"
-                value="Building Resilient Section Layouts with JSON Schemas"
+                value="Designing Composable Sections with Typed Content Blocks"
                 placeholder="Enter a clear, specific blog title..."
               />
             </div>
@@ -212,171 +203,175 @@
                 id="blog-summary-input"
                 class="form-textarea"
                 placeholder="Write the introduction shown in the partial blog feed and at the top of the article..."
-              >Learn how Dino Blogs models hierarchical sections and subsections while storing each section's visual arrangement cleanly inside section.layout.</textarea>
+              >A walkthrough of how Dino Blogs structures hierarchical sections and subsections using four strongly typed content blocks: plain text, media (image/video), matrix grids, and data tables.</textarea>
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
               <div class="form-group">
-                <label class="form-label" for="blog-visibility">Visibility</label>
+                <label class="form-label" for="blog-visibility">Blog Status (<code class="mono">BlogStatus</code>)</label>
                 <select id="blog-visibility" class="form-select">
-                  <option value="public">Public (Visible in All Blogs)</option>
-                  <option value="draft">Private Draft (Visible in My Blogs only)</option>
+                  <option value="published">published — Visible in All Blogs</option>
+                  <option value="draft">draft — Visible in My Blogs only</option>
                 </select>
               </div>
 
               <div class="form-group">
                 <label class="form-label" for="blog-read-time">Estimated Read Time</label>
-                <input type="text" id="blog-read-time" class="form-input" value="7 min read" />
+                <input type="text" id="blog-read-time" class="form-input" value="8 min read" />
               </div>
             </div>
           </div>
 
           <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid var(--border-default);">
             <button type="button" class="btn btn-outline" data-goto-step="1">← Back to Topic</button>
-            <button type="button" class="btn btn-primary" data-goto-step="3">Continue to Sections &amp; Layouts →</button>
+            <button type="button" class="btn btn-primary" data-goto-step="3">Continue to Sections &amp; Contents →</button>
           </div>
         </div>
       </section>
 
       <!-- ===============================================================
-           STEP 3: Sections / Subsections + Text + Assets + section.layout
+           STEP 3: Sections / Subsections + Typed Contents (plain|media|grid|table)
            =============================================================== -->
       <section id="step-panel-3" class="step-panel" style="display:none;">
         <div class="studio-grid">
           <!-- Left: Hierarchical Section & Subsection Tree -->
-          <aside class="card card-compact">
+          <aside class="card card-compact" style="position:sticky;top:88px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
               <h2 class="card-title" style="font-size:0.95rem;">Section Tree</h2>
               <button type="button" id="studio-add-root-btn" class="btn btn-primary btn-sm">+ Section</button>
             </div>
 
-            <div id="studio-tree-list" style="display:flex;flex-direction:column;gap:4px;">
-              <!-- Populated by js/blog-create.js -->
-            </div>
+            <div id="studio-tree-list" style="display:flex;flex-direction:column;gap:4px;"></div>
 
             <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:8px;">
               <button type="button" id="studio-add-sub-btn" class="btn btn-outline btn-sm btn-full">
-                + Add Subsection to Selected
+                + Add Subsection
               </button>
               <button type="button" id="studio-delete-node-btn" class="btn btn-ghost btn-sm btn-full" style="color:var(--status-error);">
-                Remove Selected Node
+                Remove Selected Section
               </button>
             </div>
           </aside>
 
-          <!-- Right: Active Section Editor (Text, Assets, Layout JSON & Live Preview) -->
-          <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Right: Section Title + Typed Content Blocks Builder + Preview / JSON -->
+          <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+            <!-- Section Header Card -->
             <div class="card">
-              <div class="card-header">
+              <div class="card-header" style="margin-bottom:16px;">
                 <div>
-                  <span class="badge badge-blue mono" id="active-node-badge">Root Section • position: 1</span>
-                  <h2 class="card-title" style="margin-top:8px;">Edit Section Content &amp; Assets</h2>
+                  <span class="badge badge-blue mono" id="active-node-badge">Root Section • position: 0</span>
+                  <h2 class="card-title" style="margin-top:8px;">Section Details &amp; Content Blocks</h2>
+                </div>
+
+                <div class="segmented-tabs" role="tablist" aria-label="Section workspace mode">
+                  <button type="button" class="segmented-tab active" data-studio-view="edit">Editor</button>
+                  <button type="button" class="segmented-tab" data-studio-view="preview">Live Display</button>
+                  <button type="button" class="segmented-tab" data-studio-view="json">JSON Payload</button>
                 </div>
               </div>
 
-              <div style="display:flex;flex-direction:column;gap:16px;">
-                <div class="form-group">
-                  <label class="form-label" for="sec-title-input">Section Title</label>
-                  <input type="text" id="sec-title-input" class="form-input" />
-                </div>
+              <div class="form-group">
+                <label class="form-label" for="sec-title-input">Section Title (<code class="mono">sections.title</code>)</label>
+                <input type="text" id="sec-title-input" class="form-input" placeholder="e.g. 1. Architecture Overview" />
+              </div>
+            </div>
 
-                <div class="form-group">
-                  <label class="form-label" for="sec-content-input">Section Text</label>
-                  <textarea id="sec-content-input" class="form-textarea" style="min-height:120px;"></textarea>
-                </div>
+            <!-- VIEW A: Typed Content Blocks Editor -->
+            <div id="studio-view-edit" style="display:flex;flex-direction:column;gap:16px;">
+              <!-- Ordered Content Blocks List -->
+              <div id="content-blocks-container" style="display:flex;flex-direction:column;gap:14px;"></div>
 
-                <!-- Assets Manager -->
-                <div style="padding:16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-subtle);">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+              <!-- Add Content Block Palette (4 Backend ContentTypes) -->
+              <div class="card card-compact">
+                <div class="outline-title" style="margin-bottom:10px;">Add Content Block to This Section</div>
+                <div class="content-type-bar">
+                  <button type="button" class="content-type-btn" data-add-content="plain">
+                    <span class="content-type-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="4" y1="6" x2="20" y2="6"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="18" x2="14" y2="18"></line>
+                      </svg>
+                    </span>
                     <div>
-                      <div class="form-label">Section Assets</div>
-                      <div style="font-size:0.8rem;color:var(--text-muted);">Attach diagrams, images, or code blocks rendered according to <code class="mono">section.layout</code>.</div>
+                      <div>Plain Text</div>
+                      <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">type: plain</div>
                     </div>
-                    <button type="button" id="add-asset-btn" class="btn btn-outline btn-sm">+ Attach Asset</button>
-                  </div>
+                  </button>
 
-                  <div id="sec-assets-list" style="display:flex;flex-direction:column;gap:8px;">
-                    <!-- Populated by js/blog-create.js -->
-                  </div>
+                  <button type="button" class="content-type-btn" data-add-content="media">
+                    <span class="content-type-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                      </svg>
+                    </span>
+                    <div>
+                      <div>Media</div>
+                      <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">image / video</div>
+                    </div>
+                  </button>
+
+                  <button type="button" class="content-type-btn" data-add-content="grid">
+                    <span class="content-type-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                      </svg>
+                    </span>
+                    <div>
+                      <div>Grid Layout</div>
+                      <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">grids[][] matrix</div>
+                    </div>
+                  </button>
+
+                  <button type="button" class="content-type-btn" data-add-content="table">
+                    <span class="content-type-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="3" y1="15" x2="21" y2="15"></line>
+                        <line x1="10" y1="3" x2="10" y2="21"></line>
+                      </svg>
+                    </span>
+                    <div>
+                      <div>Data Table</div>
+                      <div class="mono" style="font-size:0.68rem;color:var(--text-muted);">headers &amp; rows</div>
+                    </div>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- Section Layout Picker (Stored in section.layout) -->
-            <div class="card">
+            <!-- VIEW B: Live Rendered Section Preview -->
+            <div id="studio-view-preview" class="card" style="display:none;">
               <div class="card-header">
                 <div>
-                  <h2 class="card-title">Section Layout (<code class="mono" style="font-size:0.9rem;color:var(--accent-text);">section.layout</code>)</h2>
-                  <p class="card-desc">Choose how text and assets are arranged for this specific section.</p>
-                </div>
-                <select id="layout-ratio-select" class="form-select" style="width:170px;height:36px;font-size:0.82rem;">
-                  <option value="50/50">Split: 50 / 50</option>
-                  <option value="60/40" selected>Split: 60 / 40</option>
-                  <option value="40/60">Split: 40 / 60</option>
-                </select>
-              </div>
-
-              <div class="layout-picker-grid" id="layout-picker-grid">
-                <button type="button" class="layout-option" data-layout="single">
-                  <div class="layout-wireframe" style="grid-template-columns:1fr;">
-                    <div class="wf-block"></div>
-                  </div>
-                  <span style="font-size:0.8rem;font-weight:600;">Single Column</span>
-                </button>
-
-                <button type="button" class="layout-option" data-layout="media-left">
-                  <div class="layout-wireframe" style="grid-template-columns:0.85fr 1.15fr;">
-                    <div class="wf-block wf-block--media"></div>
-                    <div class="wf-block"></div>
-                  </div>
-                  <span style="font-size:0.8rem;font-weight:600;">Media Left</span>
-                </button>
-
-                <button type="button" class="layout-option active" data-layout="media-right">
-                  <div class="layout-wireframe" style="grid-template-columns:1.15fr 0.85fr;">
-                    <div class="wf-block"></div>
-                    <div class="wf-block wf-block--media"></div>
-                  </div>
-                  <span style="font-size:0.8rem;font-weight:600;">Media Right</span>
-                </button>
-
-                <button type="button" class="layout-option" data-layout="media-top">
-                  <div class="layout-wireframe" style="grid-template-rows:1fr 1fr;">
-                    <div class="wf-block wf-block--media"></div>
-                    <div class="wf-block"></div>
-                  </div>
-                  <span style="font-size:0.8rem;font-weight:600;">Hero Media Top</span>
-                </button>
-
-                <button type="button" class="layout-option" data-layout="two-col">
-                  <div class="layout-wireframe" style="grid-template-columns:1fr 1fr;">
-                    <div class="wf-block"></div>
-                    <div class="wf-block wf-block--media"></div>
-                  </div>
-                  <span style="font-size:0.8rem;font-weight:600;">Two-Column Split</span>
-                </button>
-              </div>
-
-              <!-- Live section.layout JSON Inspector + Visual Preview -->
-              <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin-top:18px;">
-                <div>
-                  <div class="outline-title" style="margin-bottom:8px;">Persisted section.layout JSON</div>
-                  <pre id="layout-json-output" class="json-code-box"></pre>
-                </div>
-
-                <div>
-                  <div class="outline-title" style="margin-bottom:8px;">Live Section Preview</div>
-                  <div id="layout-live-preview" style="padding:16px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-subtle);">
-                    <!-- Populated by js/blog-create.js -->
-                  </div>
+                  <span class="badge badge-blue mono">Reader Display Preview</span>
+                  <h2 id="preview-section-title" style="font-size:1.35rem;font-weight:700;margin-top:10px;"></h2>
                 </div>
               </div>
+              <div id="preview-section-blocks" class="reader-content-stack"></div>
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <!-- VIEW C: Backend JSON Payload Inspector -->
+            <div id="studio-view-json" class="card" style="display:none;">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Section &amp; <code class="mono">contents[]</code> API Payload</h2>
+                  <p class="card-desc">Exact JSON structure matching <code class="mono">CreateSectionDto</code> and <code class="mono">Contents</code> (<code class="mono">plain | media | grid | table</code>).</p>
+                </div>
+              </div>
+              <pre id="studio-json-output" class="json-code-box"></pre>
+            </div>
+
+            <!-- Footer Navigation -->
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
               <button type="button" class="btn btn-outline" data-goto-step="2">← Back to Blog Details</button>
               <div style="display:flex;gap:10px;">
-                <a href="./blog.html" class="btn btn-outline">Preview Full Blog</a>
+                <a href="./blog.html" class="btn btn-outline">Open Full Blog Display</a>
                 <button type="button" id="publish-blog-bottom-btn" class="btn btn-primary">Publish Blog</button>
               </div>
             </div>
@@ -387,6 +382,7 @@
   </main>
 
   <script src="./js/theme.js"></script>
+  <script src="./js/content-renderer.js"></script>
   <script src="./js/blog-create.js"></script>
 </body>
 </html>

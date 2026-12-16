@@ -169,8 +169,8 @@ Reserved strictly for form validation and password strength indicators so they n
 | :--- | :--- | :--- |
 | **User Dashboard** | [`dashboard.html`](./dashboard.html) | Quick-start "Create New Blog" launcher banner, 7D/30D/90D KPI strip, interactive Top Blogs Leaderboard (`Reads` / `Likes` / `Comments`), multi-metric Engagement Velocity SVG chart, #1 category leader cards, and recent posts/drafts table |
 | **Blogs Feed (Infinite Scroll)** | [`blogs.html`](./blogs.html) | Two-tab switcher (`My Blogs` \| `All`) with live counts, search/sort/topic filters, partial blog preview cards with bottom excerpt fade and asset thumbnails, and `IntersectionObserver`-driven infinite scrolling with skeleton loaders |
-| **Blog Detail & Owner Edit** | [`blog.html`](./blog.html) | Sticky nested Section Tree outline sidebar, full article rendering respecting `section.layout` presets, interactive Likes & Comments, and an **Owner View** bar allowing the author to toggle inline Edit Mode for title, summary, section text, and `section.layout` |
-| **Blog Creation Studio** | [`blog-create.html`](./blog-create.html) | 3-step guided flow: **01** Choose or Create Topic (`topics` / `topic_trees`) -> **02** Create Blog Metadata (`blogs`) -> **03** Build Sections & Subsections (`sections` / `section_trees`) with text, assets, visual `section.layout` picker, live JSON inspector, and live rendered preview |
+| **Blog Detail & Owner Edit** | [`blog.html`](./blog.html) | Sticky nested Section Tree outline sidebar, full article rendering for all 4 typed content blocks (`plain`, `media` [image/video], `grid` [`grids[][]` CSS Grid], `table`), optional **Show Types** inspector toggle, interactive Likes & Comments, and **Owner View** inline editing |
+| **Blog Creation Studio** | [`blog-create.html`](./blog-create.html) | 3-step guided flow: **01** Choose or Create Topic (`topics` / `topic_trees`) -> **02** Create Blog Metadata (`blogs`) -> **03** Build Sections & Subsections (`sections` / `section_trees`) with ordered typed `contents[]` blocks (`plain`, `media`, `grid` matrix builder, `table` cell editor), Live Display preview, and Backend JSON Payload inspector |
 | **Topic List & Create Topic Modal** | [`topics.html`](./topics.html) | Summary KPI strip (Total / Root / Subtopics / My Topics), scope tabs (`All` \| `My Topics` \| `Root Only`), search, **Grid / Tree** layout switcher, primary **Create Topic** button, root-owner-gated `+ Subtopic` triggers, and an accessible **Create Topic Modal** (`title`, optional `parent_topic_id` filtered to root-owned trees with live hierarchy path preview, `content`) |
 
 ### 6.2 Admin Side
@@ -234,8 +234,8 @@ ui-designs/
 ├── dashboard.html        # User Dashboard (create blog + top read/like/comment charts)
 ├── blogs.html            # Blogs Feed ([My Blogs | All] + partial previews + infinite scroll)
 ├── topics.html           # Topic List Page (Grid/Tree views + Create Topic button & modal)
-├── blog.html             # Blog Detail Viewer & Owner Inline Editor
-├── blog-create.html      # 3-Step Blog Creation Studio (Topic -> Blog -> Sections & section.layout)
+├── blog.html             # Blog Detail Viewer (plain|media|grid|table) & Owner Inline Editor
+├── blog-create.html      # 3-Step Blog Creation Studio (Topic -> Blog -> Sections & Typed Contents)
 ├── admin-dashboard.html  # Admin Dashboard (telemetry, health, moderation queue)
 ├── admin-config.html     # Admin System Config (general, content/layouts, auth, storage)
 ├── css/
@@ -252,7 +252,8 @@ ui-designs/
     ├── dashboard.js      # Top blogs leaderboard charts (reads/likes/comments) & quick draft
     ├── blogs.js          # [My Blogs | All] tab state, filtering & IntersectionObserver infinite scroll
     ├── topics.js         # Topic list state, Grid/Tree rendering, Create Topic modal & validation
-    ├── blog.js           # Full blog renderer, section.layout display, owner edit mode, comments
-    ├── blog-create.js    # 3-step creation flow, topic creator, section tree & section.layout JSON
+    ├── content-renderer.js # Shared display renderer for plain, media (image/video), grid & table
+    ├── blog.js           # Full blog renderer for typed contents, owner inline edit mode & comments
+    ├── blog-create.js    # 3-step creation flow, topic creator, section tree & typed content block studio
     └── admin.js          # Admin activity chart, moderation actions, config dirty-state tracking
 ```

@@ -38,7 +38,12 @@
       </div>
 
       <div class="app-nav-right">
-        <!-- Demo perspective toggle so reviewers can preview Owner vs Reader -->
+        <!-- Demo toggles so reviewers can preview Content Type badges & Owner vs Reader -->
+        <label class="checkbox-label hide-mobile" style="font-size:0.8rem;padding:5px 10px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-surface);">
+          <input type="checkbox" id="toggle-type-badges" />
+          <span>Show Types</span>
+        </label>
+
         <label class="checkbox-label hide-mobile" style="font-size:0.8rem;padding:5px 10px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-surface);">
           <input type="checkbox" id="toggle-owner-view" checked />
           <span>Owner View</span>
@@ -184,6 +189,7 @@
   </main>
 
   <script src="./js/theme.js"></script>
+  <script src="./js/content-renderer.js"></script>
   <script src="./js/blog.js"></script>
 </body>
 </html>

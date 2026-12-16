@@ -1,8 +1,16 @@
 /* ==========================================================================
    Dino Blogs — Blog Detail Viewer & Owner Inline Editor
+   Renders & edits Sections with Typed Contents: plain | media | grid | table
    ========================================================================== */
 
 (function () {
+  const {
+    escapeHtml,
+    renderContentBlock,
+    renderRichTextEditor,
+    bindRichTextEditors,
+  } = window.DinoContentRenderer;
+
   let isOwner = true;
   let isEditMode = false;
   let liked = false;
@@ -10,58 +18,155 @@
   let likeCount = 1140;
 
   let blogData = {
-    title: 'Designing Closure Tables for Nested Topic Trees',
+    title: 'Designing Closure Tables & Typed Section Contents in Dino Blogs',
     summary:
-      'A practical guide to modeling arbitrarily deep Topic Trees and Section Trees in PostgreSQL using closure tables—enabling single-query breadcrumbs, subtree counts, and clean section ordering without recursive CTE bottlenecks.',
+      'A practical guide to modeling arbitrarily deep Section Trees paired with ordered, strongly typed content blocks (plain, media, grid, table) in PostgreSQL and rendering them cleanly on the frontend.',
     author: 'minh.chen',
     initials: 'MC',
-    publishedAt: 'Dec 10, 2026',
+    publishedAt: 'Dec 16, 2026',
     readTime: '8 min read',
     sections: [
       {
         id: 'sec-1',
-        title: '1. Why Adjacency Lists Struggle at Scale',
-        layout: 'media-right',
-        content:
-          'When blogs are organized under hierarchical topics like Engineering → Databases → Postgres → Indexing, fetching every ancestor or computing total posts inside a subtree requires recursive SQL joins. Under high read traffic, deep recursive CTEs become harder to index and cache cleanly.',
-        assetTitle: 'Table Comparison • Adjacency vs Closure',
-        assetVisual: 'diagram-tree',
+        title: '1. Hierarchical Sections & Ordered Contents',
+        contents: [
+          {
+            position: 0,
+            type: 'plain',
+            data: {
+              content:
+                '<p>Instead of stuffing an entire section into a single markdown blob, <strong>Dino Blogs</strong> separates structure from presentation: the <code>sections</code> table stores hierarchy and order, while the <code>contents</code> table holds typed blocks (<code>plain</code>, <code>media</code>, <code>grid</code>, <code>table</code>) ordered by <code>position</code>.</p>',
+            },
+          },
+          {
+            position: 1,
+            type: 'media',
+            data: {
+              url: 'preset://schema-erd',
+              type: 'image',
+              caption: 'Fig 1. One-to-many relationship between sections and typed contents (jsonb)',
+            },
+          },
+        ],
         subsections: [
           {
             id: 'sec-1-1',
-            title: '1.1 Read vs. Write Trade-Offs',
-            layout: 'single',
-            content:
-              'Knowledge platforms are overwhelmingly read-heavy (often 200:1 reads to topic mutations). Investing slightly more work when inserting a new topic node pays dividends on every feed load and breadcrumb render.',
+            title: '1.1 Adjacency List vs. Closure Table Comparison',
+            contents: [
+              {
+                position: 0,
+                type: 'table',
+                data: {
+                  headers: ['Approach', 'Subtree Query', 'Breadcrumb Query', 'Insert Cost'],
+                  rows: [
+                    ['Adjacency List', 'Recursive CTE', 'Recursive CTE', 'O(1) single row'],
+                    ['Closure Table (section_trees)', 'Single index scan', 'Single JOIN + ORDER BY depth', 'O(depth) rows'],
+                    ['Nested Sets', 'BETWEEN range scan', 'BETWEEN range scan', 'O(N) rebalance'],
+                  ],
+                },
+              },
+            ],
           },
         ],
       },
       {
         id: 'sec-2',
-        title: '2. Structuring topic_trees and section_trees',
-        layout: 'media-left',
-        content:
-          'Every node stores a self-referencing row with depth = 0 plus one row for each ancestor-descendant pair. Because depth is persisted directly on the edge row, direct children are simply WHERE depth = 1 and full breadcrumbs order by depth DESC.',
-        assetTitle: 'Schema • topic_trees (topic_id, subtopic_id, depth)',
-        assetVisual: 'diagram-sql',
+        title: '2. Matrix Bento Layouts with GridContent',
+        contents: [
+          {
+            position: 0,
+            type: 'plain',
+            data: {
+              content:
+                'When an author wants a diagram beside two stacked takeaways, a GridContent block encodes the spatial geometry inside grids: number[][] and maps each slot index to either a PlainContent or MediaContent item.',
+            },
+          },
+          {
+            position: 1,
+            type: 'grid',
+            data: {
+              grids: [
+                [0, 1],
+                [0, 2],
+              ],
+              data: [
+                {
+                  url: 'preset://grid-matrix',
+                  type: 'image',
+                  caption: 'grids: [[0,1], [0,2]] — slot 0 spans both rows',
+                },
+                {
+                  content:
+                    'Row 1, Col 2 (Plain): Repeating index 0 in the first column tells CSS Grid to assign grid-area: c0 across both rows automatically.',
+                },
+                {
+                  content:
+                    'Row 2, Col 2 (Plain): On mobile viewports below 720px, all grid cells gracefully collapse into a single readable vertical stack.',
+                },
+              ],
+            },
+          },
+        ],
         subsections: [
           {
             id: 'sec-2-1',
-            title: '2.1 Ordering Sibling Sections with position',
-            layout: 'two-col',
-            content:
-              'Within each blog, sections combine a closure table (section_trees) for nesting with an integer position column so authors can reorder sibling blocks deterministically without rewriting parent IDs.',
+            title: '2.1 Embedded Video Walkthrough (MediaContent: video)',
+            contents: [
+              {
+                position: 0,
+                type: 'media',
+                data: {
+                  url: 'https://assets.dinoblogs.dev/grid-content-demo.mp4',
+                  type: 'video',
+                  caption: 'Walkthrough (03:18) — Building a 3-slot bento grid in Dino Blogs Studio',
+                },
+              },
+            ],
           },
         ],
       },
       {
         id: 'sec-3',
-        title: '3. Pairing Sections with JSON Layout Metadata',
-        layout: 'media-top',
-        content:
-          'Rather than hardcoding one article template, each section persists a structured layouts JSON object (preset, mediaPlacement, columns). The frontend reads section.layouts to render text-only essays, side-by-side diagrams, or two-column comparisons seamlessly.',
-        assetTitle: 'Runtime Render • section.layouts JSON Contract',
-        assetVisual: 'diagram-layout',
+        title: '3. Top-Banner Grid & Benchmark Summary',
+        contents: [
+          {
+            position: 0,
+            type: 'grid',
+            data: {
+              grids: [
+                [0, 0],
+                [1, 2],
+              ],
+              data: [
+                {
+                  url: 'preset://closure-tree',
+                  type: 'image',
+                  caption: 'Full-width top span via grids: [[0,0], [1,2]]',
+                },
+                {
+                  content:
+                    'Read Performance: Fetching a blog with 12 sections and 36 typed content blocks resolves in under 3.1ms p95 using a single indexed join.',
+                },
+                {
+                  content:
+                    'Schema Evolution: Adding a future content type only requires extending the content_types enum and adding one renderer component.',
+                },
+              ],
+            },
+          },
+          {
+            position: 1,
+            type: 'table',
+            data: {
+              headers: ['Query', 'Rows Scanned', 'p50 Latency', 'p95 Latency'],
+              rows: [
+                ['fetchRootSectionsOfBlog', '8', '0.6 ms', '1.4 ms'],
+                ['fetchSubtree + contents', '44', '1.5 ms', '3.1 ms'],
+                ['insertSection + section_trees', '4', '1.1 ms', '2.4 ms'],
+              ],
+            },
+          },
+        ],
         subsections: [],
       },
     ],
@@ -72,75 +177,24 @@
       author: 'elena.rodriguez',
       initials: 'ER',
       time: '2 hours ago',
-      body: 'Adding the composite index on (topic_id, depth) cut our topic tree sidebar query from 19ms down to 0.8ms. Great write-up!',
+      body: 'The grids: number[][] matrix design is super clean — mapping indices to CSS grid-template-areas means zero brittle pixel math.',
     },
     {
       author: 'kenji.sato',
       initials: 'KS',
       time: 'Yesterday',
-      body: 'How do you handle moving an entire subtopic branch under a different root? Delete old ancestor paths outside the subtree and cross-join the new ancestors?',
-    },
-    {
-      author: 'minh.chen',
-      initials: 'MC',
-      time: 'Yesterday',
-      body: 'Exactly right — inside a single transaction we delete paths where ancestor is outside the subtree and descendant is inside, then insert the Cartesian product with the new parent ancestors.',
+      body: 'Love that GridContent cells accept both PlainContent and MediaContent. Really easy to validate with class-validator too.',
     },
   ];
-
-  function renderAssetGraphic(kind, caption) {
-    let inner = '';
-    if (kind === 'diagram-tree') {
-      inner = `
-        <svg width="100%" height="120" viewBox="0 0 260 120" fill="none">
-          <rect x="85" y="8" width="90" height="26" rx="6" fill="#2563EB" />
-          <text x="130" y="25" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono" font-size="10">Engineering</text>
-          <line x1="130" y1="34" x2="65" y2="54" stroke="#60A5FA" stroke-width="1.5" />
-          <line x1="130" y1="34" x2="195" y2="54" stroke="#60A5FA" stroke-width="1.5" />
-          <rect x="20" y="54" width="90" height="24" rx="6" fill="#18181B" stroke="#3B82F6" />
-          <text x="65" y="70" text-anchor="middle" fill="#DBEAFE" font-family="JetBrains Mono" font-size="10">Databases</text>
-          <rect x="150" y="54" width="90" height="24" rx="6" fill="#18181B" stroke="#3F3F46" />
-          <text x="195" y="70" text-anchor="middle" fill="#A1A1AA" font-family="JetBrains Mono" font-size="10">DevOps</text>
-          <line x1="65" y1="78" x2="65" y2="94" stroke="#60A5FA" stroke-width="1.5" />
-          <rect x="20" y="94" width="90" height="22" rx="6" fill="#0B1938" stroke="#60A5FA" />
-          <text x="65" y="109" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono" font-size="10">Postgres (d=2)</text>
-        </svg>
-      `;
-    } else if (kind === 'diagram-sql') {
-      inner = `
-        <pre style="font-family:var(--font-mono);font-size:0.75rem;color:#BFDBFE;margin:0;line-height:1.6;width:100%;">SELECT t.title, tt.depth
-FROM topic_trees tt
-JOIN topics t ON t.id = tt.subtopic_id
-WHERE tt.topic_id = $1
-ORDER BY tt.depth ASC;</pre>
-      `;
-    } else {
-      inner = `
-        <pre style="font-family:var(--font-mono);font-size:0.75rem;color:#93C5FD;margin:0;line-height:1.6;width:100%;">{
-  "preset": "media-top",
-  "columns": 1,
-  "mediaPlacement": "top",
-  "showCaption": true
-}</pre>
-      `;
-    }
-
-    return `
-      <figure class="asset-figure">
-        <div class="asset-figure-canvas">${inner}</div>
-        <figcaption>${caption}</figcaption>
-      </figure>
-    `;
-  }
 
   function renderOutline() {
     const list = document.getElementById('section-outline-list');
     if (!list) return;
     let html = '';
     blogData.sections.forEach((sec, idx) => {
-      html += `<li><a href="#${sec.id}" class="outline-link ${idx === 0 ? 'active' : ''}">${sec.title}</a></li>`;
+      html += `<li><a href="#${sec.id}" class="outline-link ${idx === 0 ? 'active' : ''}">${escapeHtml(sec.title)}</a></li>`;
       (sec.subsections || []).forEach((sub) => {
-        html += `<li><a href="#${sub.id}" class="outline-link outline-link--sub">${sub.title}</a></li>`;
+        html += `<li><a href="#${sub.id}" class="outline-link outline-link--sub">${escapeHtml(sub.title)}</a></li>`;
       });
     });
     list.innerHTML = html;
@@ -154,11 +208,11 @@ ORDER BY tt.depth ASC;</pre>
       el.innerHTML = `
         <div class="form-group" style="margin-bottom:14px;">
           <label class="form-label" for="edit-blog-title">Blog Title</label>
-          <input type="text" id="edit-blog-title" class="form-input" value="${blogData.title.replace(/"/g, '&quot;')}" />
+          <input type="text" id="edit-blog-title" class="form-input" value="${escapeHtml(blogData.title)}" />
         </div>
         <div class="form-group">
           <label class="form-label" for="edit-blog-summary">Lead Summary (blogs.content)</label>
-          <textarea id="edit-blog-summary" class="form-textarea">${blogData.summary}</textarea>
+          <textarea id="edit-blog-summary" class="form-textarea">${escapeHtml(blogData.summary)}</textarea>
         </div>
       `;
       return;
@@ -168,12 +222,13 @@ ORDER BY tt.depth ASC;</pre>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <span class="badge badge-blue mono">Engineering / Databases / Postgres</span>
         <span class="badge badge-neutral mono">${blogData.sections.length} sections</span>
+        <span class="badge badge-neutral mono">plain · media · grid · table</span>
       </div>
       <h1 style="font-size:clamp(1.75rem,3vw,2.35rem);font-weight:800;letter-spacing:-0.03em;line-height:1.18;margin-bottom:14px;">
-        ${blogData.title}
+        ${escapeHtml(blogData.title)}
       </h1>
       <p style="font-size:1.0625rem;color:var(--text-secondary);line-height:1.65;margin-bottom:20px;">
-        ${blogData.summary}
+        ${escapeHtml(blogData.summary)}
       </p>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border-default);">
         <span class="avatar-circle avatar-circle--blue">${blogData.initials}</span>
@@ -185,23 +240,51 @@ ORDER BY tt.depth ASC;</pre>
     `;
   }
 
-  function renderSectionBodyRead(sec) {
-    const layoutClass = `layout-${sec.layout || 'single'}`;
-    const hasAsset = Boolean(sec.assetTitle);
-    const textHtml = `<p style="font-size:0.975rem;color:var(--text-secondary);line-height:1.75;">${sec.content}</p>`;
-
-    if (!hasAsset || sec.layout === 'single') {
-      return `<div class="layout-single">${textHtml}</div>`;
+  function renderEditContentBlock(block, keyPrefix) {
+    if (block.type === 'plain') {
+      return renderRichTextEditor({
+        idAttr: `data-edit-plain="${keyPrefix}"`,
+        value: block.data.content,
+        placeholder: 'Write rich section content...',
+      });
     }
-
-    const assetHtml = renderAssetGraphic(sec.assetVisual || 'diagram-tree', sec.assetTitle);
-    if (sec.layout === 'media-left' || sec.layout === 'media-top') {
-      return `<div class="${layoutClass}">${assetHtml}${textHtml}</div>`;
+    if (block.type === 'media') {
+      return `
+        <div style="display:grid;grid-template-columns:130px 1fr;gap:8px;margin-bottom:8px;">
+          <select class="form-select" style="height:38px;" data-edit-mtype="${keyPrefix}">
+            <option value="image" ${block.data.type !== 'video' ? 'selected' : ''}>image</option>
+            <option value="video" ${block.data.type === 'video' ? 'selected' : ''}>video</option>
+          </select>
+          <input type="text" class="form-input mono" style="height:38px;" data-edit-murl="${keyPrefix}" value="${escapeHtml(block.data.url)}" />
+        </div>
+        <input type="text" class="form-input" style="height:38px;" data-edit-mcap="${keyPrefix}" value="${escapeHtml(block.data.caption)}" placeholder="Caption" />
+      `;
     }
-    if (sec.layout === 'two-col') {
-      return `<div class="layout-two-col">${textHtml}${assetHtml}</div>`;
+    if (block.type === 'grid') {
+      return `
+        <div class="mono" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">grids: ${JSON.stringify(block.data.grids)}</div>
+        ${block.data.data
+          .map((item, sIdx) => {
+            const isMedia = Object.prototype.hasOwnProperty.call(item, 'url');
+            return isMedia
+              ? `<input type="text" class="form-input mono" style="height:36px;margin-bottom:6px;" data-edit-gcap="${keyPrefix}-${sIdx}" value="${escapeHtml(item.caption || '')}" placeholder="Slot ${sIdx} media caption" />`
+              : `<div style="margin-bottom:8px;">${renderRichTextEditor({
+                  idAttr: `data-edit-gtext="${keyPrefix}-${sIdx}"`,
+                  value: item.content || '',
+                  placeholder: `Slot ${sIdx} rich text...`,
+                  compact: true,
+                })}</div>`;
+          })
+          .join('')}
+      `;
     }
-    return `<div class="${layoutClass}">${textHtml}${assetHtml}</div>`;
+    if (block.type === 'table') {
+      return `
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Table (${block.data.headers.length} columns × ${block.data.rows.length} rows) — edit headers (comma-separated):</div>
+        <input type="text" class="form-input mono" style="height:38px;" data-edit-theaders="${keyPrefix}" value="${escapeHtml(block.data.headers.join(', '))}" />
+      `;
+    }
+    return '';
   }
 
   function renderSections() {
@@ -210,20 +293,16 @@ ORDER BY tt.depth ASC;</pre>
 
     if (isEditMode) {
       container.innerHTML = blogData.sections
-        .map((sec, idx) => {
-          const subsHtml = (sec.subsections || [])
+        .map((sec, sIdx) => {
+          const blocksHtml = sec.contents
             .map(
-              (sub, sIdx) => `
-              <div class="article-subsection-block" style="margin-top:16px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                  <span class="mono" style="font-size:0.72rem;color:var(--accent-text);">SUBSECTION</span>
+              (blk, bIdx) => `
+              <div class="content-block-card" style="margin-bottom:12px;">
+                <div class="content-block-head">
+                  <span class="badge badge-blue mono">type: ${blk.type} • pos: ${bIdx}</span>
+                  <button type="button" class="btn btn-ghost btn-sm" style="color:var(--status-error);" data-del-sec-block="${sIdx}-${bIdx}">Remove</button>
                 </div>
-                <div class="form-group" style="margin-bottom:10px;">
-                  <input type="text" class="form-input" data-sub-title="${idx}-${sIdx}" value="${sub.title.replace(/"/g, '&quot;')}" />
-                </div>
-                <div class="form-group">
-                  <textarea class="form-textarea" style="min-height:80px;" data-sub-content="${idx}-${sIdx}">${sub.content}</textarea>
-                </div>
+                <div class="content-block-body">${renderEditContentBlock(blk, `${sIdx}-${bIdx}`)}</div>
               </div>
             `
             )
@@ -231,55 +310,144 @@ ORDER BY tt.depth ASC;</pre>
 
           return `
             <section class="article-section-block" id="${sec.id}">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
-                <span class="badge badge-neutral mono">Section ${idx + 1} • section.layouts.preset</span>
-                <select class="form-select" style="width:210px;height:36px;font-size:0.84rem;" data-sec-layout="${idx}">
-                  <option value="single" ${sec.layout === 'single' ? 'selected' : ''}>Layout: Single Column</option>
-                  <option value="media-left" ${sec.layout === 'media-left' ? 'selected' : ''}>Layout: Media Left</option>
-                  <option value="media-right" ${sec.layout === 'media-right' ? 'selected' : ''}>Layout: Media Right</option>
-                  <option value="media-top" ${sec.layout === 'media-top' ? 'selected' : ''}>Layout: Media Top</option>
-                  <option value="two-col" ${sec.layout === 'two-col' ? 'selected' : ''}>Layout: Two-Column Split</option>
-                </select>
+              <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label">Section ${sIdx + 1} Title</label>
+                <input type="text" class="form-input" data-sec-title="${sIdx}" value="${escapeHtml(sec.title)}" />
               </div>
-              <div class="form-group" style="margin-bottom:12px;">
-                <input type="text" class="form-input" data-sec-title="${idx}" value="${sec.title.replace(/"/g, '&quot;')}" />
+              ${blocksHtml}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="btn btn-outline btn-sm" data-quick-add="${sIdx}-plain">+ Plain</button>
+                <button type="button" class="btn btn-outline btn-sm" data-quick-add="${sIdx}-media">+ Media</button>
+                <button type="button" class="btn btn-outline btn-sm" data-quick-add="${sIdx}-grid">+ Grid</button>
+                <button type="button" class="btn btn-outline btn-sm" data-quick-add="${sIdx}-table">+ Table</button>
               </div>
-              <div class="form-group">
-                <textarea class="form-textarea" data-sec-content="${idx}">${sec.content}</textarea>
-              </div>
-              ${subsHtml}
             </section>
           `;
         })
         .join('');
+
+      bindRichTextEditors(container);
+
+      container.querySelectorAll('[data-del-sec-block]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          commitEditsFromDom();
+          const [sIdx, bIdx] = btn.getAttribute('data-del-sec-block').split('-').map(Number);
+          blogData.sections[sIdx].contents.splice(bIdx, 1);
+          renderSections();
+        });
+      });
+
+      container.querySelectorAll('[data-quick-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          commitEditsFromDom();
+          const [sIdxStr, type] = btn.getAttribute('data-quick-add').split('-');
+          const sIdx = Number(sIdxStr);
+          const sec = blogData.sections[sIdx];
+          const pos = sec.contents.length;
+          if (type === 'plain') {
+            sec.contents.push({ position: pos, type: 'plain', data: { content: 'New paragraph block.' } });
+          } else if (type === 'media') {
+            sec.contents.push({
+              position: pos,
+              type: 'media',
+              data: { url: 'preset://closure-tree', type: 'image', caption: 'New diagram asset' },
+            });
+          } else if (type === 'grid') {
+            sec.contents.push({
+              position: pos,
+              type: 'grid',
+              data: {
+                grids: [[0, 1]],
+                data: [
+                  { content: 'Left grid cell content.' },
+                  { content: 'Right grid cell content.' },
+                ],
+              },
+            });
+          } else if (type === 'table') {
+            sec.contents.push({
+              position: pos,
+              type: 'table',
+              data: { headers: ['Key', 'Value'], rows: [['example', 'data']] },
+            });
+          }
+          renderSections();
+        });
+      });
       return;
     }
 
     container.innerHTML = blogData.sections
       .map((sec) => {
+        const blocksHtml = sec.contents
+          .map((blk) => renderContentBlock(blk, { withInspectorBadge: true }))
+          .join('');
+
         const subsHtml = (sec.subsections || [])
-          .map(
-            (sub) => `
-            <div class="article-subsection-block" id="${sub.id}">
-              <h3 style="font-size:1.0625rem;font-weight:700;margin-bottom:8px;color:var(--text-primary);">${sub.title}</h3>
-              <p style="font-size:0.95rem;color:var(--text-secondary);line-height:1.7;">${sub.content}</p>
-            </div>
-          `
-          )
+          .map((sub) => {
+            const subBlocksHtml = sub.contents
+              .map((blk) => renderContentBlock(blk, { withInspectorBadge: true }))
+              .join('');
+            return `
+              <div class="article-subsection-block" id="${sub.id}">
+                <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:var(--text-primary);">${escapeHtml(sub.title)}</h3>
+                <div class="reader-content-stack">${subBlocksHtml}</div>
+              </div>
+            `;
+          })
           .join('');
 
         return `
           <section class="article-section-block" id="${sec.id}">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
-              <h2 style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;color:var(--text-primary);">${sec.title}</h2>
-              <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">layout: ${sec.layout}</span>
-            </div>
-            ${renderSectionBodyRead(sec)}
+            <h2 style="font-size:1.35rem;font-weight:700;letter-spacing:-0.02em;color:var(--text-primary);margin-bottom:16px;">
+              ${escapeHtml(sec.title)}
+            </h2>
+            <div class="reader-content-stack">${blocksHtml}</div>
             ${subsHtml}
           </section>
         `;
       })
       .join('');
+  }
+
+  function commitEditsFromDom() {
+    const titleInput = document.getElementById('edit-blog-title');
+    const summaryInput = document.getElementById('edit-blog-summary');
+    if (titleInput) blogData.title = titleInput.value.trim() || blogData.title;
+    if (summaryInput) blogData.summary = summaryInput.value.trim() || blogData.summary;
+
+    blogData.sections.forEach((sec, sIdx) => {
+      const t = document.querySelector(`[data-sec-title="${sIdx}"]`);
+      if (t) sec.title = t.value.trim() || sec.title;
+
+      sec.contents.forEach((blk, bIdx) => {
+        const key = `${sIdx}-${bIdx}`;
+        if (blk.type === 'plain') {
+          const el = document.querySelector(`[data-edit-plain="${key}"]`);
+          if (el) blk.data.content = el.innerHTML;
+        } else if (blk.type === 'media') {
+          const mt = document.querySelector(`[data-edit-mtype="${key}"]`);
+          const mu = document.querySelector(`[data-edit-murl="${key}"]`);
+          const mc = document.querySelector(`[data-edit-mcap="${key}"]`);
+          if (mt) blk.data.type = mt.value;
+          if (mu) blk.data.url = mu.value.trim();
+          if (mc) blk.data.caption = mc.value;
+        } else if (blk.type === 'grid') {
+          blk.data.data.forEach((item, slotIdx) => {
+            const gt = document.querySelector(`[data-edit-gtext="${key}-${slotIdx}"]`);
+            const gc = document.querySelector(`[data-edit-gcap="${key}-${slotIdx}"]`);
+            if (gt) item.content = gt.innerHTML;
+            if (gc) item.caption = gc.value;
+          });
+        } else if (blk.type === 'table') {
+          const th = document.querySelector(`[data-edit-theaders="${key}"]`);
+          if (th) {
+            const nextHeaders = th.value.split(',').map((s) => s.trim()).filter(Boolean);
+            if (nextHeaders.length) blk.data.headers = nextHeaders;
+          }
+        }
+      });
+    });
   }
 
   function renderComments() {
@@ -295,12 +463,11 @@ ORDER BY tt.depth ASC;</pre>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="avatar-circle ${c.author === 'minh.chen' ? 'avatar-circle--blue' : ''}" style="width:24px;height:24px;font-size:0.7rem;">${c.initials}</span>
-              <strong style="font-size:0.85rem;">${c.author}</strong>
-              ${c.author === 'minh.chen' ? '<span class="badge badge-blue">Author</span>' : ''}
+              <strong style="font-size:0.85rem;">${escapeHtml(c.author)}</strong>
             </div>
             <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">${c.time}</span>
           </div>
-          <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6;">${c.body}</p>
+          <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6;">${escapeHtml(c.body)}</p>
         </div>
       `
       )
@@ -322,31 +489,8 @@ ORDER BY tt.depth ASC;</pre>
     addBar.style.display = isOwner && isEditMode ? 'block' : 'none';
 
     statusEl.textContent = isEditMode
-      ? 'Editing mode active — modify text or section.layouts presets, then save.'
-      : 'You own this blog. Switch to edit mode to update text or section layouts.';
-  }
-
-  function commitEditsFromDom() {
-    const titleInput = document.getElementById('edit-blog-title');
-    const summaryInput = document.getElementById('edit-blog-summary');
-    if (titleInput) blogData.title = titleInput.value.trim() || blogData.title;
-    if (summaryInput) blogData.summary = summaryInput.value.trim() || blogData.summary;
-
-    blogData.sections.forEach((sec, idx) => {
-      const t = document.querySelector(`[data-sec-title="${idx}"]`);
-      const c = document.querySelector(`[data-sec-content="${idx}"]`);
-      const l = document.querySelector(`[data-sec-layout="${idx}"]`);
-      if (t) sec.title = t.value.trim() || sec.title;
-      if (c) sec.content = c.value.trim() || sec.content;
-      if (l) sec.layout = l.value;
-
-      (sec.subsections || []).forEach((sub, sIdx) => {
-        const st = document.querySelector(`[data-sub-title="${idx}-${sIdx}"]`);
-        const sc = document.querySelector(`[data-sub-content="${idx}-${sIdx}"]`);
-        if (st) sub.title = st.value.trim() || sub.title;
-        if (sc) sub.content = sc.value.trim() || sub.content;
-      });
-    });
+      ? 'Editing mode active — update or add plain, media, grid, and table blocks, then save.'
+      : 'You own this blog. Switch to edit mode to modify sections and typed content blocks.';
   }
 
   function renderAll() {
@@ -361,6 +505,13 @@ ORDER BY tt.depth ASC;</pre>
     if (params.get('mode') === 'edit') {
       isOwner = true;
       isEditMode = true;
+    }
+
+    const typeBadgesToggle = document.getElementById('toggle-type-badges');
+    if (typeBadgesToggle) {
+      typeBadgesToggle.addEventListener('change', (e) => {
+        document.body.classList.toggle('show-content-types', e.target.checked);
+      });
     }
 
     const ownerToggle = document.getElementById('toggle-owner-view');
@@ -388,7 +539,7 @@ ORDER BY tt.depth ASC;</pre>
       commitEditsFromDom();
       isEditMode = false;
       renderAll();
-      window.showDinoToast('Blog changes saved', 'success');
+      window.showDinoToast('Blog & typed contents saved', 'success');
     });
 
     document.getElementById('add-new-section-btn').addEventListener('click', () => {
@@ -397,14 +548,18 @@ ORDER BY tt.depth ASC;</pre>
       blogData.sections.push({
         id: `sec-${nextNum}`,
         title: `${nextNum}. New Section`,
-        layout: 'single',
-        content: 'Write your section content here or select a layout preset above.',
+        contents: [
+          {
+            position: 0,
+            type: 'plain',
+            data: { content: 'Write your section content or add media, grid, and table blocks below.' },
+          },
+        ],
         subsections: [],
       });
       renderAll();
     });
 
-    // Like & Bookmark
     const likeBtn = document.getElementById('like-blog-btn');
     likeBtn.addEventListener('click', () => {
       liked = !liked;
@@ -422,7 +577,6 @@ ORDER BY tt.depth ASC;</pre>
       window.showDinoToast(bookmarked ? 'Bookmarked for later' : 'Removed from bookmarks');
     });
 
-    // Post comment
     document.getElementById('comment-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('comment-input');
