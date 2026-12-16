@@ -16,3 +16,18 @@ export interface UploadImageResult {
   format: string;
   bytes: number;
 }
+
+export type CloudinaryResourceType = 'image' | 'video';
+
+export interface SignedUploadParams {
+  clientId: string;
+  uploadUrl: string;
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  publicId: string;
+  tags: string; // comma-separated for Cloudinary form data
+  resourceType: CloudinaryResourceType;
+}

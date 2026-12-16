@@ -12,6 +12,7 @@ import { BlogsModule } from './feature/blogs/blogs.module';
 import { SectionsModule } from './feature/sections/sections.module';
 import { TopicsModule } from './feature/topics/topics.module';
 import { ContentsModule } from './feature/contents/contents.module';
+import { MediaModule } from './feature/media/media.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -34,7 +35,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     BlogsModule,
     SectionsModule,
     TopicsModule,
-    ContentsModule
+    ContentsModule,
+    MediaModule
   ],
   controllers: [AppController],
   providers: [AppService],

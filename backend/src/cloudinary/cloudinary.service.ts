@@ -16,6 +16,8 @@ import {
 
 import type {
   CloudinaryClient,
+  CloudinaryResourceType,
+  SignedUploadParams,
   UploadImageResult,
   UploadTarget
 } from './cloudinary.types';
@@ -24,6 +26,9 @@ import type {
 export class CloudinaryService {
   private readonly logger = new Logger(CloudinaryService.name);
   private readonly env: string;
+  private readonly apiSecret: string;
+  private readonly apiKey: string;
+  private readonly cloudName: string;
 
   constructor(
     @Inject(CLOUDINARY)
@@ -31,6 +36,9 @@ export class CloudinaryService {
     config: ConfigService
   ) {
     this.env = config.get<string>('NODE_ENV', 'dev');
+    this.apiKey = config.getOrThrow<string>('CLOUDINARY_API_KEY');
+    this.apiSecret = config.getOrThrow<string>('CLOUDINARY_API_SECRET');
+    this.cloudName = config.getOrThrow<string>('CLOUDINARY_CLOUD_NAME');
   }
 
   async uploadImage(buffer: Buffer, target: UploadTarget): Promise<UploadImageResult> {
@@ -58,6 +66,55 @@ export class CloudinaryService {
       format: result.format,
       bytes: result.bytes,
     };
+  }
+
+  createSignedUpload(
+    userId: string,
+    clientId: string,
+    resourceType: CloudinaryResourceType,
+  ): SignedUploadParams {
+    const timestamp = Math.round(Date.now() / 1000);
+    const folder = `${CLOUDINARY_ROOT_FOLDER}/${this.env}/tmp/${userId}`;
+    const publicId = uuidv7();
+    const tags = `temp,user:${userId}`;
+
+    // Only sign params Cloudinary includes in the signature.
+    // Never include `file`, `api_key`, `cloud_name`, or `resource_type` here.
+    const paramsToSign = {
+      folder,
+      public_id: publicId,
+      tags,
+      timestamp,
+    };
+
+    const signature = this.cloudinary.utils.api_sign_request(paramsToSign, this.apiSecret);
+
+    return {
+      clientId,
+      uploadUrl: `https://api.cloudinary.com/v1_1/${this.cloudName}/${resourceType}/upload`,
+      cloudName: this.cloudName,
+      apiKey: this.apiKey,
+      timestamp,
+      signature,
+      folder,
+      publicId,
+      tags,
+      resourceType,
+    };
+  }
+
+  async markAssetsPermanent(
+    publicIds: string[],
+    resourceType: CloudinaryResourceType,
+  ): Promise<void> {
+    if (publicIds.length === 0) return;
+    try {
+      await this.cloudinary.uploader.remove_tag('temp', publicIds, {
+        resource_type: resourceType,
+      });
+    } catch (err) {
+      this.logger.warn(`Failed to remove temp tag for ${publicIds.length} assets`, err);
+    }
   }
 
   private buildUploadOptions(target: UploadTarget): UploadApiOptions {
