@@ -9,7 +9,9 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest (26.04 "resolute") ships a broken packages.microsoft.com
+    # apt source (403), which makes `playwright install --with-deps` fail on apt-get update.
+    runs-on: ubuntu-24.04
 
     env:
       GIT_DEFAULT_HASH: sha256
@@ -80,6 +82,9 @@ jobs:
 
       - name: Install root Playwright dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Remove broken Microsoft apt source
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
 
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
