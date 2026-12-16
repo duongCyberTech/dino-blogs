@@ -1,10 +1,10 @@
-import { Selectable, Updateable } from "kysely";
+import { Insertable, Selectable, Updateable } from "kysely";
 import { Contents } from "../../database/database.types";
 
-export type NewContent = Omit<Contents, 'id'>
+export type NewContent = Omit<Insertable<Contents>, 'id'>
 export type Content = Selectable<Contents>
 export type ContentType = Content['type']
-export type UpdateContent = Updateable<Content>
+export type UpdateContent = Omit<Updateable<Contents>, 'id'>
 
 export type PlainContent = {
   content: string;
@@ -16,7 +16,7 @@ export enum MediaType {
 }
 
 export type MediaContent = {
-  url: string;
+  media_id: string;
   type: MediaType;
   caption?: string;
 }

@@ -1,4 +1,6 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
+import { IsNotEmpty, IsNumber, IsObject, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from "class-validator";
+import { CreateContentDto } from "../contents/contents.dto";
+import { Type } from "class-transformer";
 
 export class CreateSectionDto {
   @IsNotEmpty()
@@ -17,6 +19,30 @@ export class CreateSectionDto {
   @IsOptional()
   @IsUUID()
   parent_section_id?: string;
+}
+
+export class CreateNestedSectionWithContentDto {
+  @IsNotEmpty()
+  @IsString()
+  title: string;
+
+  @IsNotEmpty()
+  @IsUUID()
+  blog_id: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  position: number;
+
+  @IsOptional()
+  @IsUUID()
+  parent_section_id?: string;
+
+  @IsNotEmpty()
+  @IsObject()
+  @ValidateNested({ each: true })
+  @Type(() => CreateContentDto)
+  contents: CreateContentDto[];
 }
 
 export interface CreateSectionInput {

@@ -1,7 +1,9 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
+import { IsArray, IsDefined, IsEnum, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import type { BlogStatus } from "../../database/database.types";
 import { PaginationMetaDto } from "../../database/types/paginator";
+import { CreateNestedSectionWithContentDto } from "../sections/sections.dto";
+import { Type } from "class-transformer";
 
 export class CreateBlogDto {
   @ApiProperty({
@@ -40,6 +42,23 @@ export class CreateBlogDto {
   @IsOptional()
   @IsEnum(["published", "draft"])
   status?: BlogStatus = 'published';
+}
+
+export class CreateBlogPipelineDto {
+  @IsNotEmpty()
+  @IsUUID()
+  topic_id: string;
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => CreateBlogDto)
+  blog!: CreateBlogDto;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateNestedSectionWithContentDto)
+  sections!: CreateNestedSectionWithContentDto[];
 }
 
 export class BlogResponseDto {

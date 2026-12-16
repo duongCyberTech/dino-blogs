@@ -39,6 +39,15 @@ export class BlogsController {
     });
   }
 
+  @Post('pipeline')
+  @UseGuards(JwtAuthGuard)
+  createBlogPipeline(
+    @CurrentUser('sub') user_id: string,
+    @Body() data: any
+  ) {
+
+  }
+
   @Get()
   @ApiOperation({ summary: 'List published blogs with pagination' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1, description: 'Page number (1-indexed)' })

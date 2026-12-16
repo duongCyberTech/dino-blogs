@@ -45,6 +45,8 @@ export type JsonPrimitive = boolean | number | string | null;
 
 export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
 
+export type MediaType = "image" | "video";
+
 export type Numeric = ColumnType<string, number | string, number | string>;
 
 export type StorageBuckettype = "ANALYTICS" | "STANDARD" | "VECTOR";
@@ -52,6 +54,20 @@ export type StorageBuckettype = "ANALYTICS" | "STANDARD" | "VECTOR";
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
 
 export type UserRole = "admin" | "user";
+
+export interface Assets {
+  bytes: Int8;
+  content_id: string;
+  created_at: Generated<Timestamp>;
+  format: string;
+  height: number;
+  id: string;
+  public_id: string;
+  type: MediaType;
+  updated_at: Generated<Timestamp>;
+  url: string;
+  width: number;
+}
 
 export interface AuthAuditLogEntries {
   created_at: Timestamp | null;
@@ -739,6 +755,7 @@ export interface VaultSecrets {
 }
 
 export interface DB {
+  assets: Assets;
   "auth.audit_log_entries": AuthAuditLogEntries;
   "auth.custom_oauth_providers": AuthCustomOauthProviders;
   "auth.flow_state": AuthFlowState;

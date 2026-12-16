@@ -6,7 +6,7 @@ import { v7 as uuidv7 } from "uuid";
 
 @Injectable()
 export class ContentRepositoty extends BaseRepository {
-  createContent(data: NewContent, db?: DbExecutor): Promise<Content | undefined> {
+  create(data: NewContent, db?: DbExecutor): Promise<Content | undefined> {
     return this.executor(db)
       .insertInto('contents')
       .values({ ...data, id: uuidv7() })
