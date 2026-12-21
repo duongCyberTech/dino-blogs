@@ -15,18 +15,26 @@ export enum MediaType {
   IMAGE = 'image',
 }
 
+export enum GridItemType {
+  PLAIN = 'plain',
+  MEDIA = 'media',
+}
+
 export type MediaContent = {
-  media_id: string;
+  public_id: string;
   type: MediaType;
   caption?: string;
 }
 
+export type GridItem = {
+  index: number;
+  type: GridItemType;
+  content: PlainContent | MediaContent;
+}
+
 export type GridContent = {
   grids: number[][];
-  data: {
-    index: number,
-    content: PlainContent | MediaContent
-  }[]
+  data: GridItem[];
 }
 
 export type TableContent = {

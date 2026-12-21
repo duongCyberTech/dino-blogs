@@ -12,7 +12,7 @@ import {
 } from '@nestjs/swagger';
 import { BlogsService } from './blogs.service';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
-import { BlogResponseDto, CreateBlogDto, PaginatedBlogsResponseDto } from './blogs.dto';
+import { BlogResponseDto, CreateBlogDto, CreateBlogPipelineDto, PaginatedBlogsResponseDto } from './blogs.dto';
 import { JwtAuthGuard } from '../../auth/guards/auth.guard';
 import { PaginationOptionsSchema, type PaginationOptions } from '../../database/types/paginator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
@@ -43,7 +43,7 @@ export class BlogsController {
   @UseGuards(JwtAuthGuard)
   createBlogPipeline(
     @CurrentUser('sub') user_id: string,
-    @Body() data: any
+    @Body() data: CreateBlogPipelineDto
   ) {
 
   }

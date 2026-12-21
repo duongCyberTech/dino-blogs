@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { BlogsRepository } from '../../database/repositories/blogs.repository';
 import { NewBlog } from './blogs.types';
+import type { CreateBlogPipelineInput } from './blogs.dto';
 import { PaginationOptions } from '../../database/types/paginator';
 import { TopicTreesRepository } from '../../database/repositories/topic_trees.repository';
 
@@ -20,6 +21,10 @@ export class BlogsService {
       }
     }
     return this.blogsRepo.create(data);
+  }
+
+  async createNewBlogInPipeline(data: CreateBlogPipelineInput) {
+
   }
 
   async fetchBlogs(search: string, options?: PaginationOptions) {

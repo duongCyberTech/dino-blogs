@@ -2,10 +2,23 @@ import { IsArray, IsDefined, IsEnum, IsNotEmpty, IsObject, IsOptional, IsString,
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import type { BlogStatus } from "../../database/database.types";
 import { PaginationMetaDto } from "../../database/types/paginator";
-import { CreateNestedSectionWithContentDto } from "../sections/sections.dto";
+import { CreateNestedSectionWithContentDto, type CreateNestedSectionWithContentInput } from "../sections/sections.dto";
 import { Type } from "class-transformer";
 
-export class CreateBlogDto {
+export interface CreateBlogInput {
+  title: string;
+  content: string;
+  topic_id: string;
+  status?: BlogStatus;
+}
+
+export interface CreateBlogPipelineInput {
+  author_id: string; // from JWT (`@CurrentUser('sub')`), never from the body
+  blog: CreateBlogInput;
+  sections: CreateNestedSectionWithContentInput[];
+}
+
+export class CreateBlogDto implements CreateBlogInput {
   @ApiProperty({
     example: "Getting Started with Distributed Systems",
     maxLength: 255,
@@ -59,6 +72,14 @@ export class CreateBlogPipelineDto {
   @ValidateNested({ each: true })
   @Type(() => CreateNestedSectionWithContentDto)
   sections!: CreateNestedSectionWithContentDto[];
+
+  @IsNotEmpty()
+  @IsString()
+  content!: string;
+
+  @IsOptional()
+  @IsEnum(['draft', 'published'])
+  status?: BlogStatus = 'published';
 }
 
 export class BlogResponseDto {

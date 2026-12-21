@@ -93,7 +93,7 @@ In `backend/src/cloudinary/cloudinary.service.ts`, add two methods:
 // cloudinary.types.ts
 export type CloudinaryResourceType = 'image' | 'video';
 
-export interface SignedUploadParams {
+export interface SignedUploadParams {\
   clientId: string;
   uploadUrl: string;
   cloudName: string;

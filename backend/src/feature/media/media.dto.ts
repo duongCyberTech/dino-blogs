@@ -6,6 +6,7 @@ import {
   IsArray,
   IsIn,
   IsNotEmpty,
+  IsNumber,
   IsString,
   MaxLength,
   ValidateNested,
@@ -51,4 +52,49 @@ export class SignMediaBatchDto {
   @ValidateNested({ each: true })
   @Type(() => SignMediaItemDto)
   files!: SignMediaItemDto[];
+}
+
+export interface CreateAssetInput {
+  public_id: string;
+  version: number;
+  signature: string;
+  url: string;
+  format: string;
+  width: number;
+  height: number;
+  bytes: number;
+}
+
+export class CreateAssetDto implements CreateAssetInput {
+  @IsNotEmpty()
+  @IsString()
+  public_id: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  version: number;
+
+  @IsNotEmpty()
+  @IsString()
+  signature: string;
+
+  @IsNotEmpty()
+  @IsString()
+  url: string;
+
+  @IsNotEmpty()
+  @IsString()
+  format: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  width: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  height: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  bytes: number;
 }
