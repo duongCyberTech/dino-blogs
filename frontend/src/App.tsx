@@ -5,6 +5,7 @@ import { ThemeToggle } from './components/ui/ThemeToggle';
 import { Toast } from './components/ui/Toast';
 import { BlogDetailPage } from './pages/BlogDetailPage';
 import { BlogsPage } from './pages/BlogsPage';
+import { CreateBlogPage } from './pages/CreateBlogPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TopicDetailPage } from './pages/TopicDetailPage';
@@ -161,6 +162,7 @@ export function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/blogs" element={<BlogsPage />} />
+        <Route path="/blogs/new" element={<CreateBlogPage />} />
         <Route path="/blogs/:id" element={<BlogDetailPage />} />
         <Route path="/topics" element={<TopicsPage />} />
         <Route path="/topics/:id" element={<TopicDetailPage />} />

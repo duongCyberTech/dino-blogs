@@ -41,11 +41,19 @@ export class BlogsController {
 
   @Post('pipeline')
   @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('bearer')
+  @ApiOperation({ summary: 'Create a blog with nested sections, contents, and assets' })
+  @ApiCreatedResponse({ type: BlogResponseDto, description: 'Blog pipeline created successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid pipeline payload or topic does not belong to author' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid bearer token' })
   createBlogPipeline(
     @CurrentUser('sub') user_id: string,
-    @Body() data: CreateBlogPipelineDto
+    @Body() data: CreateBlogPipelineDto,
   ) {
-
+    return this.blogsService.createNewBlogInPipeline({
+      ...data,
+      author_id: user_id,
+    });
   }
 
   @Get()

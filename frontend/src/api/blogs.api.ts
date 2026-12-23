@@ -1,7 +1,51 @@
 import { apiRequest } from './client';
+import type { CloudinaryResourceType, CreateAssetInput } from './media.api';
 import type { PaginatedResult } from './topics.api';
 
 export type BlogStatus = 'published' | 'draft';
+export type ContentType = 'plain' | 'media' | 'grid' | 'table';
+
+export interface PlainContentInput {
+  content: string;
+}
+
+export interface MediaContentInput {
+  type: CloudinaryResourceType;
+  caption: string;
+  asset: CreateAssetInput;
+}
+
+export interface TableContentInput {
+  headers: string[];
+  rows: string[][];
+}
+
+export type GridItemInput =
+  | { type: 'plain'; index: number; data: PlainContentInput }
+  | { type: 'media'; index: number; data: MediaContentInput };
+
+export interface GridContentInput {
+  grid: number[][];
+  items: GridItemInput[];
+}
+
+export type CreateNestedContentInput =
+  | { position: number; type: 'plain'; data: PlainContentInput }
+  | { position: number; type: 'media'; data: MediaContentInput }
+  | { position: number; type: 'grid'; data: GridContentInput }
+  | { position: number; type: 'table'; data: TableContentInput };
+
+export interface CreateNestedSectionWithContentInput {
+  title: string;
+  position: number;
+  contents?: CreateNestedContentInput[];
+  subsections?: CreateNestedSectionWithContentInput[];
+}
+
+export interface CreateBlogPipelinePayload {
+  blog: CreateBlogPayload;
+  sections: CreateNestedSectionWithContentInput[];
+}
 
 export interface Blog {
   id: string;
@@ -63,6 +107,25 @@ export function createBlogApi(accessToken: string, payload: CreateBlogPayload): 
       content: payload.content.trim(),
       topic_id: payload.topic_id,
       status: payload.status ?? 'published',
+    },
+  });
+}
+
+export function createBlogPipelineApi(
+  accessToken: string,
+  payload: CreateBlogPipelinePayload,
+): Promise<Blog> {
+  return apiRequest<Blog>('/blogs/pipeline', {
+    method: 'POST',
+    accessToken,
+    body: {
+      blog: {
+        title: payload.blog.title.trim(),
+        content: payload.blog.content.trim(),
+        topic_id: payload.blog.topic_id,
+        status: payload.blog.status ?? 'published',
+      },
+      sections: payload.sections,
     },
   });
 }

@@ -167,8 +167,7 @@ export function BlogsPage() {
       navigate('/login');
       return;
     }
-    setEditingBlog(null);
-    setModalOpen(true);
+    navigate('/blogs/new');
   }
 
   function handleEdit(blog: Blog) {

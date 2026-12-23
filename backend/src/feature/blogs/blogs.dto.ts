@@ -57,29 +57,19 @@ export class CreateBlogDto implements CreateBlogInput {
   status?: BlogStatus = 'published';
 }
 
-export class CreateBlogPipelineDto {
-  @IsNotEmpty()
-  @IsUUID()
-  topic_id: string;
-
+export class CreateBlogPipelineDto implements Omit<CreateBlogPipelineInput, 'author_id'> {
+  @ApiProperty({ type: () => CreateBlogDto, description: "Blog metadata and root content" })
   @IsDefined()
   @IsObject()
   @ValidateNested()
   @Type(() => CreateBlogDto)
   blog!: CreateBlogDto;
 
+  @ApiProperty({ type: () => [CreateNestedSectionWithContentDto], description: "Nested sections with contents" })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateNestedSectionWithContentDto)
   sections!: CreateNestedSectionWithContentDto[];
-
-  @IsNotEmpty()
-  @IsString()
-  content!: string;
-
-  @IsOptional()
-  @IsEnum(['draft', 'published'])
-  status?: BlogStatus = 'published';
 }
 
 export class BlogResponseDto {

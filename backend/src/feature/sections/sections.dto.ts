@@ -1,5 +1,14 @@
-import { IsArray, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from "class-validator";
-import { CreateContentDto, type CreateNestedContentInput } from "../contents/contents.dto";
+import { IsArray, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import {
+  BaseNestedContentDto,
+  GridNestedContentDto,
+  MediaNestedContentDto,
+  PlainNestedContentDto,
+  TableNestedContentDto,
+  type CreateNestedContentDto,
+  type CreateNestedContentInput,
+} from "../contents/contents.dto";
 import { Type } from "class-transformer";
 
 export class CreateSectionDto {
@@ -21,29 +30,37 @@ export class CreateSectionDto {
   parent_section_id?: string;
 }
 
-export class CreateNestedSectionWithContentDto {
+export class CreateNestedSectionWithContentDto implements CreateNestedSectionWithContentInput {
+  @ApiProperty({ example: "Introduction", maxLength: 255 })
   @IsNotEmpty()
   @IsString()
-  title: string;
+  @MaxLength(255)
+  title!: string;
 
-  @IsNotEmpty()
-  @IsUUID()
-  blog_id: string;
-
+  @ApiProperty({ example: 0 })
   @IsNotEmpty()
   @IsNumber()
-  position: number;
+  position!: number;
 
-  @IsOptional()
-  @IsUUID()
-  parent_section_id?: string;
-
+  @ApiPropertyOptional({ type: () => [BaseNestedContentDto] })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => CreateContentDto)
-  contents?: CreateContentDto[];
+  @Type(() => BaseNestedContentDto, {
+    discriminator: {
+      property: "type",
+      subTypes: [
+        { value: PlainNestedContentDto, name: "plain" },
+        { value: MediaNestedContentDto, name: "media" },
+        { value: GridNestedContentDto, name: "grid" },
+        { value: TableNestedContentDto, name: "table" },
+      ],
+    },
+    keepDiscriminatorProperty: true,
+  })
+  contents?: CreateNestedContentDto[];
 
+  @ApiPropertyOptional({ type: () => [CreateNestedSectionWithContentDto] })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })

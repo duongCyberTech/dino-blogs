@@ -1,5 +1,5 @@
-import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsObject, IsString, IsUUID, ValidateNested } from "class-validator";
-import type { ContentTypes, Json, MediaType } from "../../database/database.types";
+import { Equals, IsArray, IsDefined, IsEnum, IsIn, IsNotEmpty, IsNumber, IsObject, IsString, IsUUID, ValidateNested } from "class-validator";
+import type { ContentTypes, MediaType } from "../../database/database.types";
 import { Type } from "class-transformer";
 import type { ContentData } from "./contents.types";
 import { CreateAssetDto, type CreateAssetInput } from "../media/media.dto";
@@ -60,11 +60,12 @@ export class MediaContentDto implements MediaContentInput {
 
   @IsNotEmpty()
   @IsString()
-  caption: string;
+  caption!: string;
 
-  @IsNotEmpty()
-  @Type(() => Object)
+  @IsDefined()
   @IsObject()
+  @ValidateNested()
+  @Type(() => CreateAssetDto)
   asset!: CreateAssetDto;
 }
 
@@ -78,22 +79,41 @@ export class TableContentDto implements TableContentInput {
   rows!: string[][];
 }
 
-export class GridItemDto {
+export class BaseGridItemDto {
   @IsNotEmpty()
-  @IsEnum(['plain', 'media'])
+  @IsIn(['plain', 'media'])
   type!: 'plain' | 'media';
 
   @IsNotEmpty()
   @IsNumber()
   index!: number;
-
-  @IsNotEmpty()
-  @Type(() => Object)
-  @IsObject()
-  data!: PlainContentDto | MediaContentDto;
 }
 
-export class GridContentDto {
+export class PlainGridItemDto extends BaseGridItemDto {
+  @Equals('plain')
+  declare type: 'plain';
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => PlainContentDto)
+  data!: PlainContentDto;
+}
+
+export class MediaGridItemDto extends BaseGridItemDto {
+  @Equals('media')
+  declare type: 'media';
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => MediaContentDto)
+  data!: MediaContentDto;
+}
+
+export type GridItemDto = PlainGridItemDto | MediaGridItemDto;
+
+export class GridContentDto implements GridContentInput {
   @IsNotEmpty()
   @IsArray()
   grid!: number[][];
@@ -101,9 +121,78 @@ export class GridContentDto {
   @IsNotEmpty()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => GridItemDto)
+  @Type(() => BaseGridItemDto, {
+    discriminator: {
+      property: 'type',
+      subTypes: [
+        { value: PlainGridItemDto, name: 'plain' },
+        { value: MediaGridItemDto, name: 'media' },
+      ],
+    },
+    keepDiscriminatorProperty: true,
+  })
   items!: GridItemDto[];
 }
+
+export class BaseNestedContentDto {
+  @IsNotEmpty()
+  @IsNumber()
+  position!: number;
+
+  @IsNotEmpty()
+  @IsIn(['plain', 'media', 'grid', 'table'])
+  type!: ContentTypes;
+}
+
+export class PlainNestedContentDto extends BaseNestedContentDto {
+  @Equals('plain')
+  declare type: 'plain';
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => PlainContentDto)
+  data!: PlainContentDto;
+}
+
+export class MediaNestedContentDto extends BaseNestedContentDto {
+  @Equals('media')
+  declare type: 'media';
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => MediaContentDto)
+  data!: MediaContentDto;
+}
+
+export class GridNestedContentDto extends BaseNestedContentDto {
+  @Equals('grid')
+  declare type: 'grid';
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => GridContentDto)
+  data!: GridContentDto;
+}
+
+export class TableNestedContentDto extends BaseNestedContentDto {
+  @Equals('table')
+  declare type: 'table';
+
+  @IsDefined()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => TableContentDto)
+  data!: TableContentDto;
+}
+
+export type CreateNestedContentDto =
+  | PlainNestedContentDto
+  | MediaNestedContentDto
+  | GridNestedContentDto
+  | TableNestedContentDto;
 
 export class CreateContentDto {
   @IsNotEmpty()

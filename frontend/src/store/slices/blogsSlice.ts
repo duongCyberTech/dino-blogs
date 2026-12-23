@@ -1,10 +1,12 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import {
   createBlogApi,
+  createBlogPipelineApi,
   fetchBlogByIdApi,
   fetchBlogsApi,
   type Blog,
   type CreateBlogPayload,
+  type CreateBlogPipelinePayload,
   type FetchBlogsParams,
   type UpdateBlogPayload,
 } from '../../api/blogs.api';
@@ -163,6 +165,30 @@ export const createBlogThunk = createAsyncThunk<
   }
 });
 
+export const createBlogPipelineThunk = createAsyncThunk<
+  Blog,
+  CreateBlogPipelinePayload,
+  { state: RootState; rejectValue: RejectPayload }
+>('blogs/createBlogPipeline', async (payload, { getState, rejectWithValue }) => {
+  const token = getState().auth.accessToken;
+  if (!token) {
+    return rejectWithValue({ message: 'Please sign in to publish a blog.', status: 401 });
+  }
+
+  try {
+    return await createBlogPipelineApi(token, payload);
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return rejectWithValue({
+        message: err.message,
+        details: err.details,
+        status: err.status,
+      });
+    }
+    return rejectWithValue({ message: 'Failed to publish blog pipeline.' });
+  }
+});
+
 const blogsSlice = createSlice({
   name: 'blogs',
   initialState,
@@ -292,6 +318,33 @@ const blogsSlice = createSlice({
       .addCase(createBlogThunk.rejected, (state, action) => {
         state.createStatus = 'failed';
         state.createError = action.payload?.message ?? 'Failed to create blog.';
+        state.createFieldErrors = action.payload?.details ?? [];
+      })
+
+      // Create Blog Pipeline
+      .addCase(createBlogPipelineThunk.pending, (state) => {
+        state.createStatus = 'loading';
+        state.createError = null;
+        state.createFieldErrors = [];
+      })
+      .addCase(createBlogPipelineThunk.fulfilled, (state, action) => {
+        state.createStatus = 'succeeded';
+        state.createError = null;
+        state.createFieldErrors = [];
+
+        const created = action.payload;
+        if (created.status === 'draft') {
+          state.localDrafts = [created, ...state.localDrafts.filter((d) => d.id !== created.id)];
+        } else {
+          state.items = [created, ...state.items.filter((b) => b.id !== created.id)];
+          if (state.meta) {
+            state.meta.total += 1;
+          }
+        }
+      })
+      .addCase(createBlogPipelineThunk.rejected, (state, action) => {
+        state.createStatus = 'failed';
+        state.createError = action.payload?.message ?? 'Failed to publish blog pipeline.';
         state.createFieldErrors = action.payload?.details ?? [];
       });
   },
