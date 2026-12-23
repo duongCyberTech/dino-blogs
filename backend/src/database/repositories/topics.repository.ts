@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { type DbExecutor } from '../database.const';
+import { Inject, Injectable } from '@nestjs/common';
+import { KYSELY, type DbExecutor } from '../database.const';
 import { NewTopic, Topic, TopicNode, TopicParams } from '../../feature/topics/topics.types';
 import { v7 as uuidv7 } from 'uuid';
 import { BaseRepository } from './base.repository';
 import { PaginatedResult, PaginationOptions } from '../types/paginator';
 import { SearchOptions, SearchQueryOptions } from '../types/search-query';
 import { DB } from '../database.types';
-import { StringReference } from 'kysely';
+import { sql, StringReference } from 'kysely';
 
 @Injectable()
 export class TopicRepository extends BaseRepository {
@@ -26,7 +26,21 @@ export class TopicRepository extends BaseRepository {
   ): Promise<PaginatedResult<Topic>> {
     const qb = this.executor(db)
       .selectFrom('topics')
-      .selectAll()
+      .selectAll('topics')
+      .select((eb) => [
+        eb.exists(
+          eb.selectFrom('topic_trees')
+            .select(eb.lit(1).as('one'))
+            .whereRef('topic_trees.topic_id', '=', 'topics.id')
+            .where('topic_trees.depth', '=', 1)
+        ).as('has_children'),
+        eb
+          .selectFrom('topic_trees')
+          .select(sql<number>`count(*)::int`.as('count'))
+          .whereRef('topic_trees.topic_id', '=', 'topics.id')
+          .where('topic_trees.depth', '=', 1)
+          .as('subtopic_count'),
+      ])
       .where(eb =>
         eb.not(
           eb.exists(
